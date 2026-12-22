@@ -17,6 +17,7 @@ import {
   useAccessibility,
   type TextSizeMode,
 } from '../accessibility/AccessibilityContext';
+import { useAuth } from '../store/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { Locale } from '../types/domain';
 
@@ -48,6 +49,7 @@ export function AccessibilityWidget() {
     resetAccessibility,
     activeFeaturesCount,
   } = useAccessibility();
+  const { authEnabled, profile } = useAuth();
   const { t, locale } = useI18n();
   const location = useLocation();
 
@@ -149,9 +151,14 @@ export function AccessibilityWidget() {
     }
   };
 
-  const positionClass = isPortalRoute
-    ? 'fixed bottom-20 left-3 z-40 lg:bottom-5 lg:left-5'
-    : 'fixed bottom-4 left-3 z-40 sm:bottom-5 sm:left-5';
+  const hasAdminSwitcher =
+    isPortalRoute && (!authEnabled || profile?.role === 'admin');
+
+  const positionClass = hasAdminSwitcher
+    ? 'fixed bottom-32 right-4 z-[45] lg:bottom-[4.75rem] lg:right-5 flex flex-col items-end'
+    : isPortalRoute
+    ? 'fixed bottom-20 right-4 z-[45] lg:bottom-5 lg:right-5 flex flex-col items-end'
+    : 'fixed bottom-4 right-4 z-[45] sm:bottom-5 sm:right-5 flex flex-col items-end';
 
   const sizeOptions: { key: TextSizeMode; label: string }[] = [
     { key: 'normal', label: t.accessibility.sizeNormal },
@@ -381,7 +388,7 @@ export function AccessibilityWidget() {
         </div>
       )}
 
-      {/* Floating Accessibility Trigger Button (min 44x44px touch target) */}
+      {/* Floating Accessibility Trigger Button (large high-visibility touch target) */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -389,9 +396,9 @@ export function AccessibilityWidget() {
         aria-controls="tb-a11y-panel"
         aria-label={open ? t.accessibility.closePanel : t.accessibility.openPanel}
         title={t.accessibility.panelTitle}
-        className="relative flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-gold-border bg-navy text-navy-fg shadow-lg hover:bg-navy-hover transition-all cursor-pointer"
+        className="relative flex h-13 w-13 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 border-gold-border bg-navy text-navy-fg shadow-xl hover:bg-navy-hover hover:scale-105 transition-[background-color,transform] duration-200 cursor-pointer"
       >
-        <Accessibility className="h-5 w-5 sm:h-6 sm:w-6" />
+        <Accessibility className="h-6 w-6 sm:h-7 sm:w-7" />
         {activeFeaturesCount > 0 && (
           <span
             aria-label={`${activeFeaturesCount} ${t.accessibility.activeCount}`}
