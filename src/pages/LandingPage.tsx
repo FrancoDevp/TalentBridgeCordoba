@@ -16,13 +16,13 @@ import { useApp } from '../store/AppContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { UserRole } from '../types/domain';
 
-type LandingSectionId = 'soluciones' | 'programas' | 'empresas';
+type LandingSectionId = 'inicio' | 'soluciones' | 'programas' | 'empresas';
 
 export function LandingPage() {
   const { t } = useI18n();
   const { setActiveRole, clusters } = useApp();
   const navigate = useNavigate();
-  const [activeSection, setActiveSection] = useState<LandingSectionId | null>(null);
+  const [activeSection, setActiveSection] = useState<LandingSectionId>('inicio');
   const [scrolled, setScrolled] = useState(false);
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -40,7 +40,13 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 14);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 14);
+      if (y < 220) {
+        setActiveSection('inicio');
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -50,6 +56,7 @@ export function LandingPage() {
     const ids: LandingSectionId[] = ['soluciones', 'programas', 'empresas'];
     const observer = new IntersectionObserver(
       (entries) => {
+        if (window.scrollY < 220) return;
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -67,7 +74,16 @@ export function LandingPage() {
     return () => observer.disconnect();
   }, []);
 
+  const scrollToTop = () => {
+    setActiveSection('inicio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const scrollToSection = (id: LandingSectionId) => {
+    if (id === 'inicio') {
+      scrollToTop();
+      return;
+    }
     setActiveSection(id);
     const el = document.getElementById(id);
     if (el) {
@@ -100,11 +116,22 @@ export function LandingPage() {
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 xl:px-16">
-          <Link to="/" className="shrink-0 focus:outline-none">
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="shrink-0 text-left focus:outline-none cursor-pointer"
+          >
             <TalentBridgeLogo />
-          </Link>
+          </button>
 
           <nav className="hidden lg:flex items-center gap-7 text-sm font-normal whitespace-nowrap">
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className={navLinkClass('inicio')}
+            >
+              {t.nav.home}
+            </button>
             <button
               type="button"
               onClick={() => scrollToSection('soluciones')}
@@ -174,7 +201,7 @@ export function LandingPage() {
         {/* Silky bottom dissolve from dark hero directly into the page background (bg-bg) of Ecosistema */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-36 bg-gradient-to-b from-transparent via-bg/55 to-bg"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-26 bg-gradient-to-b from-transparent via-bg/55 to-bg"
         />
 
         <div className="relative z-20 mx-auto w-full max-w-[1600px] px-5 pt-12 pb-24 sm:px-8 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">

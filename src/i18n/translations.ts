@@ -9,6 +9,7 @@ export const translations = {
       footer: 'Talent Bridge © 2026 — Plataforma de Vinculación Académica y Productiva · Córdoba Capital, Argentina',
     },
     nav: {
+      home: 'Inicio',
       solutions: 'Soluciones',
       programs: 'Programas',
       companies: 'Empresas',
@@ -329,6 +330,7 @@ export const translations = {
       footer: 'Talent Bridge © 2026 — Academic & Productive Talent Platform · Córdoba Capital, Argentina',
     },
     nav: {
+      home: 'Home',
       solutions: 'Solutions',
       programs: 'Programs',
       companies: 'Companies',
@@ -651,6 +653,7 @@ export const translations = {
       footer: 'Talent Bridge © 2026 — Plataforma de Vinculação Acadêmica e Produtiva · Córdoba Capital, Argentina',
     },
     nav: {
+      home: 'Início',
       solutions: 'Soluções',
       programs: 'Programas',
       companies: 'Empresas',
