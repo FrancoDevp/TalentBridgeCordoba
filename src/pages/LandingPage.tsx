@@ -146,8 +146,8 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section — Full-width subtle background video from y=0 matching the exact hero frame */}
-      <section className="relative w-full overflow-hidden bg-bg pt-18">
+      {/* Hero Section — Full-viewport (100dvh) subtle background video pushing metrics cleanly below the fold */}
+      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-bg pt-18">
         {/* Full-bleed high-resolution background video (native aspect ratio via object-cover, no distortion) */}
         <video
           ref={heroVideoRef}
@@ -158,20 +158,20 @@ export function LandingPage() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.22] dark:opacity-[0.34]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.42] contrast-[1.06] saturate-[0.95] dark:opacity-[0.46] dark:contrast-[1.04]"
         />
 
-        {/* Subtle directional & edge atmospheric veil preserving crisp typography contrast in Light & Dark */}
+        {/* Balanced atmospheric veil: video reads clearly in Light & Dark while preserving sharp text contrast */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg/85 via-bg/55 to-bg/65 dark:from-bg/80 dark:via-bg/45 dark:to-bg/60"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg/74 via-bg/28 to-bg/32 dark:from-bg/74 dark:via-bg/30 dark:to-bg/38"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/45 via-transparent to-bg"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/30 via-transparent via-75% to-bg/90"
         />
 
-        <div className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:pt-14 lg:pb-24 xl:px-16">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-16 xl:px-16">
           {/* Left editorial column */}
           <div className="lg:col-span-6 space-y-6">
             {/* Clean title line with Córdoba & Global flags (no star, >= 13px) */}
