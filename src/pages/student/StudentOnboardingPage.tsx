@@ -226,15 +226,15 @@ export function StudentOnboardingPage() {
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-2 px-3.5 sm:px-8">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
             <TalentBridgeLogo />
           </Link>
           <GlobalControls />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-8 sm:px-8">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
         {/* Progress bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between text-xs font-semibold text-text-muted">

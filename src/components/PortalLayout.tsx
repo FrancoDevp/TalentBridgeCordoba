@@ -160,32 +160,34 @@ export function PortalLayout({
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar (includes accessible logout + theme + language) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur-md lg:hidden">
-          <Link to="/" className="flex items-center gap-2">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 sm:px-4 backdrop-blur-md lg:hidden">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
             <TalentBridgeLogo compact />
-            <span className="font-academic text-base font-medium text-text">{t.brand.name}</span>
+            <span className="font-academic text-sm min-[375px]:text-base font-medium text-text truncate">
+              {t.brand.name}
+            </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <GlobalControls />
             <button
               type="button"
               onClick={() => void handleLogout()}
               aria-label={t.nav.logout}
               title={t.nav.logout}
-              className="rounded-lg border border-border p-1.5 text-text-muted hover:text-danger hover:bg-danger-soft transition-colors duration-200 cursor-pointer"
+              className="rounded-lg border border-border p-1.5 text-text-muted hover:text-danger hover:bg-danger-soft transition-colors duration-200 cursor-pointer shrink-0"
             >
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <main className="flex-1 mx-auto w-full max-w-[1520px] px-5 py-7 pb-24 sm:px-8 lg:px-12 lg:py-10 lg:pb-14">
+        <main className="flex-1 mx-auto w-full max-w-[1520px] px-3.5 py-6 pb-24 sm:px-8 lg:px-12 lg:py-10 lg:pb-14">
           {children}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 flex items-center justify-around border-t border-border bg-surface px-2 py-1.5 lg:hidden">
+      <nav className="fixed bottom-0 inset-x-0 z-30 flex items-center justify-around border-t border-border bg-surface px-1 py-1.5 lg:hidden">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -194,13 +196,13 @@ export function PortalLayout({
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `relative flex flex-col items-center gap-0.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors duration-200 ${
+                `relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1 text-[10px] min-[375px]:text-[11px] font-medium transition-colors duration-200 ${
                   isActive ? 'text-gold' : 'text-text-muted'
                 }`
               }
             >
-              <Icon className="h-4 w-4" />
-              <span className="truncate max-w-[78px]">{item.label.split(' ')[0]}</span>
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate max-w-full">{item.label.split(' ')[0]}</span>
               {item.badge !== undefined && item.badge > 0 && (
                 <span className="tabular-nums-clean absolute top-0.5 right-1.5 h-4 min-w-4 rounded-full bg-gold px-1 text-center text-[10px] font-semibold leading-4 text-white">
                   {item.badge}

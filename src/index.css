@@ -82,6 +82,7 @@ html {
   color: var(--tb-text);
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 body {
@@ -89,6 +90,7 @@ body {
   min-height: 100vh;
   background-color: var(--tb-bg);
   color: var(--tb-text);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

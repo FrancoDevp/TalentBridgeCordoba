@@ -10,10 +10,10 @@ export function GlobalControls() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
       {/* ES / EN / PT segmented selector */}
       <div
-        className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5 text-xs font-semibold"
+        className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5 text-[11px] sm:text-xs font-semibold"
         role="group"
         aria-label="Language"
       >
@@ -22,7 +22,7 @@ export function GlobalControls() {
             key={loc}
             type="button"
             onClick={() => setLocale(loc)}
-            className={`rounded-md px-2 py-1 uppercase transition-colors cursor-pointer ${
+            className={`rounded-md px-1.5 py-1 sm:px-2 uppercase transition-colors cursor-pointer ${
               locale === loc
                 ? 'bg-navy text-navy-fg shadow-xs'
                 : 'text-text-muted hover:text-text'
@@ -39,7 +39,7 @@ export function GlobalControls() {
         onClick={toggleTheme}
         title={theme === 'light' ? t.nav.darkMode : t.nav.lightMode}
         aria-label={theme === 'light' ? t.nav.darkMode : t.nav.lightMode}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text hover:border-gold-border hover:bg-surface-subtle transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface p-1.5 sm:px-2.5 sm:py-1.5 text-xs font-medium text-text hover:border-gold-border hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
       >
         {theme === 'light' ? (
           <>
