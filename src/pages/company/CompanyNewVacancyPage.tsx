@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Search, Sparkles, Users, X } from 'lucide-react';
+import { Accessibility, ArrowLeft, Plus, Search, Sparkles, Users, X } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -33,6 +33,7 @@ export function CompanyNewVacancyPage() {
   const [slaDays, setSlaDays] = useState(15);
   const [reqLanguage, setReqLanguage] = useState('Español');
   const [reqLangLevel, setReqLangLevel] = useState<CefrLevel>('B2');
+  const [accessibilityNotes, setAccessibilityNotes] = useState('');
   const [skills, setSkills] = useState<VacancySkillRequirement[]>([
     { slug: 'python', displayName: 'Python', requiredLevel: 7, priority: 'key' },
   ]);
@@ -84,6 +85,7 @@ export function CompanyNewVacancyPage() {
       deadlineAt: dl.toISOString(),
       status: 'active',
       createdAt: currentNow.toISOString(),
+      accessibilityNotes: accessibilityNotes.trim() || undefined,
     };
   }, [
     activeCompany.id,
@@ -103,6 +105,7 @@ export function CompanyNewVacancyPage() {
     endDate,
     slaDays,
     currentNow,
+    accessibilityNotes,
   ]);
 
   const liveMatches = useMemo(() => {
@@ -244,6 +247,28 @@ export function CompanyNewVacancyPage() {
                   onChange={(e) => setFirstWeekTasks(e.target.value)}
                   placeholder="Ej.: Revisar planos base en AutoCAD, armar un tablero simple en Power BI..."
                   className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text"
+                />
+              </div>
+
+              <div className="space-y-1 border-t border-border pt-4">
+                <label
+                  htmlFor="vacancy-a11y-notes"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-text"
+                >
+                  <Accessibility className="h-4 w-4 text-gold shrink-0" />
+                  <span>{t.accessibility.vacancyNotesTitle}</span>
+                </label>
+                <p className="text-xs leading-relaxed text-text-muted">
+                  {t.accessibility.vacancyNotesHint}
+                </p>
+                <textarea
+                  id="vacancy-a11y-notes"
+                  rows={3}
+                  maxLength={1500}
+                  value={accessibilityNotes}
+                  onChange={(e) => setAccessibilityNotes(e.target.value)}
+                  placeholder={t.accessibility.vacancyNotesPlaceholder}
+                  className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text focus:border-gold focus:outline-none"
                 />
               </div>
             </section>

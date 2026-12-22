@@ -1,5 +1,5 @@
-import React from 'react';
-import { Calendar, Download, Globe, Mail, Phone, ShieldCheck, X } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Accessibility, Calendar, Download, Globe, Mail, Phone, ShieldCheck, X } from 'lucide-react';
 import { MatchBadge, SkillBarCompare, StatusBadge } from './Badges';
 import { useI18n } from '../i18n/I18nContext';
 import { downloadStudentCvPdf } from '../lib/cvPdfGenerator';
@@ -41,6 +41,14 @@ export function CandidateSheetDrawer({
 }: CandidateSheetDrawerProps) {
   const { t, locale } = useI18n();
   const uni = universities.find((u) => u.id === student.universityId);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]">
@@ -138,6 +146,18 @@ export function CandidateSheetDrawer({
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
               Consentimiento de datos aceptado (visible completo para Coordinación y Empresa)
             </p>
+          )}
+
+          {student.accessibilityNotes?.trim() && (
+            <div className="rounded-xl border border-gold-border bg-gold-soft/50 p-3.5 space-y-1">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-gold">
+                <Accessibility className="h-3.5 w-3.5 shrink-0" />
+                <span>{t.accessibility.studentNotesBadge}</span>
+              </p>
+              <p className="text-xs leading-relaxed text-text whitespace-pre-line">
+                {student.accessibilityNotes}
+              </p>
+            </div>
           )}
         </div>
 

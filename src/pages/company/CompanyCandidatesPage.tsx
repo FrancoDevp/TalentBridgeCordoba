@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
@@ -62,6 +62,18 @@ export function CompanyCandidatesPage() {
   const [selectedReasons, setSelectedReasons] = useState<string[]>([]);
   const [feedbackText, setFeedbackText] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!decisionModal && !compareOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (decisionModal) setDecisionModal(null);
+        else if (compareOpen) setCompareOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [decisionModal, compareOpen]);
 
   const rows: CandidateRow[] = useMemo(() => {
     if (!selectedVacancy) return [];
@@ -463,6 +475,7 @@ export function CompanyCandidatesPage() {
               <button
                 type="button"
                 onClick={() => setDecisionModal(null)}
+                aria-label={t.common.close}
                 className="rounded-md p-1 text-text-muted hover:text-text cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -569,6 +582,7 @@ export function CompanyCandidatesPage() {
               <button
                 type="button"
                 onClick={() => setCompareOpen(false)}
+                aria-label={t.common.close}
                 className="rounded-md p-1 text-text-muted hover:text-text cursor-pointer"
               >
                 <X className="h-5 w-5" />

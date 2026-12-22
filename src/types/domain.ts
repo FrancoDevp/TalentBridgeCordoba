@@ -65,6 +65,7 @@ export interface StudentProfile {
   validationNote?: string;
   validatedAt?: string;
   deletionRequestedAt?: string;
+  accessibilityNotes?: string;
 }
 
 export interface CompanyProfile {
@@ -101,6 +102,7 @@ export interface Vacancy {
   deadlineAt: string; // ISO date
   status: 'active' | 'paused' | 'closed';
   createdAt: string;
+  accessibilityNotes?: string;
 }
 
 export type ApplicationStatus =

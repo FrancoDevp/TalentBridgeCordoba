@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Download, FileText, Plus, Search, ShieldAlert, Trash2, Upload, X } from 'lucide-react';
+import { Accessibility, Check, Download, FileText, Plus, Search, ShieldAlert, Trash2, Upload, X } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -549,6 +549,31 @@ export function StudentProfilePage() {
               );
             })}
           </div>
+        </section>
+
+        {/* Optional Reasonable Accommodations */}
+        <section className="rounded-xl border border-gold-border/80 bg-surface p-6 space-y-2.5">
+          <label
+            htmlFor="profile-a11y-notes"
+            className="flex items-center gap-2 font-academic text-lg font-bold text-text"
+          >
+            <Accessibility className="h-5 w-5 text-gold shrink-0" />
+            <span>{t.accessibility.studentNotesTitle}</span>
+          </label>
+          <p className="text-xs leading-relaxed text-text-muted max-w-[68ch]">
+            {t.accessibility.studentNotesHint}
+          </p>
+          <textarea
+            id="profile-a11y-notes"
+            rows={3}
+            maxLength={1500}
+            value={draft.accessibilityNotes ?? ''}
+            onChange={(e) =>
+              setDraft({ ...draft, accessibilityNotes: e.target.value })
+            }
+            placeholder={t.accessibility.studentNotesPlaceholder}
+            className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text focus:border-gold focus:outline-none"
+          />
         </section>
 
         {/* Privacy & Law 25.326 */}

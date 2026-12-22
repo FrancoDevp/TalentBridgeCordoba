@@ -254,6 +254,7 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section — Full-viewport (100dvh) background video dimmed with dark black scrim in BOTH Light & Dark */}
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
       <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#080E18] pt-14 sm:pt-16">
         {/* Full-bleed high-resolution background video (dimmed with black, never milky white) */}
         <video
@@ -569,6 +570,7 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* Formal Footer */}
       <footer className="mt-auto border-t border-border bg-surface">

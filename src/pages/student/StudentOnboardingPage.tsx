@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  Accessibility,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -73,6 +74,7 @@ export function StudentOnboardingPage() {
   const [hoursPerWeek, setHoursPerWeek] = useState(25);
   const [modalities, setModalities] = useState<Modality[]>(['presencial', 'hibrida', 'remota']);
   const [docsReady, setDocsReady] = useState(true);
+  const [accessibilityNotes, setAccessibilityNotes] = useState('');
 
   // Step 4 — Consentimiento explícito (sin anonimizar)
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -197,6 +199,7 @@ export function StudentOnboardingPage() {
       hoursPerWeek,
       modalities,
       docsReady,
+      accessibilityNotes: accessibilityNotes.trim() || undefined,
       privacyConsentAt: consentAccepted ? new Date().toISOString() : null,
       profileStatus: (asDraft ? 'draft' : 'pending_validation') as 'draft' | 'pending_validation',
     };
@@ -232,7 +235,11 @@ export function StudentOnboardingPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-8 sm:py-8 focus:outline-none"
+      >
         {/* Progress bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between text-xs font-semibold text-text-muted">
@@ -747,6 +754,29 @@ export function StudentOnboardingPage() {
                   {t.onboarding.docsReadyLabel}
                 </span>
               </label>
+
+              {/* Optional reasonable accommodations (never affects matching score) */}
+              <div className="space-y-1.5 border-t border-border pt-4">
+                <label
+                  htmlFor="onboarding-a11y-notes"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-text"
+                >
+                  <Accessibility className="h-4 w-4 text-gold shrink-0" />
+                  <span>{t.accessibility.studentNotesTitle}</span>
+                </label>
+                <p className="text-xs leading-relaxed text-text-muted">
+                  {t.accessibility.studentNotesHint}
+                </p>
+                <textarea
+                  id="onboarding-a11y-notes"
+                  rows={3}
+                  maxLength={1500}
+                  value={accessibilityNotes}
+                  onChange={(e) => setAccessibilityNotes(e.target.value)}
+                  placeholder={t.accessibility.studentNotesPlaceholder}
+                  className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text focus:border-gold focus:outline-none"
+                />
+              </div>
             </div>
           )}
 

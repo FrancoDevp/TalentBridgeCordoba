@@ -329,10 +329,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateStudentProfile = (student: StudentProfile) => {
-    void upsertStudent(student);
+    const sanitized: StudentProfile = {
+      ...student,
+      ...(student.accessibilityNotes !== undefined
+        ? {
+            accessibilityNotes: student.accessibilityNotes.trim()
+              ? clampText(student.accessibilityNotes, 1500)
+              : '',
+          }
+        : {}),
+    };
+    void upsertStudent(sanitized);
     setState((prev) => ({
       ...prev,
-      students: prev.students.map((s) => (s.id === student.id ? student : s)),
+      students: prev.students.map((s) => (s.id === sanitized.id ? sanitized : s)),
     }));
   };
 
@@ -349,6 +359,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       country: clampText(studentInput.country, 80),
       career: clampText(studentInput.career, 160),
       cvSummary: clampText(studentInput.cvSummary, 2000),
+      accessibilityNotes: studentInput.accessibilityNotes?.trim()
+        ? clampText(studentInput.accessibilityNotes, 1500)
+        : undefined,
     };
 
     const notif = buildNotification({
@@ -754,6 +767,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       id: `vac-${Date.now().toString(36)}`,
       slotsFilled: 0,
       createdAt: currentNow.toISOString(),
+      accessibilityNotes: input.accessibilityNotes?.trim()
+        ? clampText(input.accessibilityNotes, 1500)
+        : undefined,
     };
     const notif = buildNotification({
       targetRole: 'admin',

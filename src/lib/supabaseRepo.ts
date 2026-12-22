@@ -44,6 +44,7 @@ function mapStudentFromDb(r: any): StudentProfile {
     validationNote: r.validation_note ?? undefined,
     validatedAt: r.validated_at ?? undefined,
     deletionRequestedAt: r.deletion_requested_at ?? undefined,
+    accessibilityNotes: r.accessibility_notes ?? undefined,
   };
 }
 
@@ -75,6 +76,9 @@ function mapStudentToDb(s: StudentProfile) {
     validation_note: s.validationNote ?? null,
     validated_at: s.validatedAt ?? null,
     deletion_requested_at: s.deletionRequestedAt ?? null,
+    ...(s.accessibilityNotes !== undefined
+      ? { accessibility_notes: s.accessibilityNotes || null }
+      : {}),
   };
 }
 
@@ -130,6 +134,7 @@ function mapVacancyFromDb(r: any): Vacancy {
     deadlineAt: r.deadline_at,
     status: r.status,
     createdAt: r.created_at,
+    accessibilityNotes: r.accessibility_notes ?? undefined,
   };
 }
 
@@ -155,6 +160,9 @@ function mapVacancyToDb(v: Vacancy) {
     deadline_at: v.deadlineAt,
     status: v.status,
     created_at: v.createdAt,
+    ...(v.accessibilityNotes !== undefined
+      ? { accessibility_notes: v.accessibilityNotes || null }
+      : {}),
   };
 }
 
@@ -272,10 +280,24 @@ export async function fetchAllFromSupabase() {
 
 export async function upsertStudent(student: StudentProfile) {
   if (!supabase) return;
-  const { error } = await supabase
-    .from('students')
-    .upsert(mapStudentToDb(student), { onConflict: 'id' });
-  if (error) console.warn('[Supabase] Error al guardar estudiante:', error.message);
+  const payload = mapStudentToDb(student);
+  const { error } = await supabase.from('students').upsert(payload, { onConflict: 'id' });
+  if (error) {
+    if (error.message.includes('accessibility_notes') && 'accessibility_notes' in payload) {
+      console.warn(
+        '[Supabase] La columna students.accessibility_notes aún no existe; reintentando sin ella. Ejecutá supabase/accessibility_accommodations.sql.'
+      );
+      const { accessibility_notes: _omit, ...fallbackPayload } = payload;
+      const retry = await supabase
+        .from('students')
+        .upsert(fallbackPayload, { onConflict: 'id' });
+      if (retry.error) {
+        console.warn('[Supabase] Error al guardar estudiante:', retry.error.message);
+      }
+      return;
+    }
+    console.warn('[Supabase] Error al guardar estudiante:', error.message);
+  }
 }
 
 export async function upsertCompanies(companies: CompanyProfile[]) {
@@ -288,10 +310,24 @@ export async function upsertCompanies(companies: CompanyProfile[]) {
 
 export async function upsertVacancy(vacancy: Vacancy) {
   if (!supabase) return;
-  const { error } = await supabase
-    .from('vacancies')
-    .upsert(mapVacancyToDb(vacancy), { onConflict: 'id' });
-  if (error) console.warn('[Supabase] Error al guardar vacante:', error.message);
+  const payload = mapVacancyToDb(vacancy);
+  const { error } = await supabase.from('vacancies').upsert(payload, { onConflict: 'id' });
+  if (error) {
+    if (error.message.includes('accessibility_notes') && 'accessibility_notes' in payload) {
+      console.warn(
+        '[Supabase] La columna vacancies.accessibility_notes aún no existe; reintentando sin ella. Ejecutá supabase/accessibility_accommodations.sql.'
+      );
+      const { accessibility_notes: _omit, ...fallbackPayload } = payload;
+      const retry = await supabase
+        .from('vacancies')
+        .upsert(fallbackPayload, { onConflict: 'id' });
+      if (retry.error) {
+        console.warn('[Supabase] Error al guardar vacante:', retry.error.message);
+      }
+      return;
+    }
+    console.warn('[Supabase] Error al guardar vacante:', error.message);
+  }
 }
 
 export async function upsertVacancies(vacancies: Vacancy[]) {

@@ -248,7 +248,11 @@ export function PortalLayout({
           </div>
         </header>
 
-        <main className="flex-1 mx-auto w-full max-w-[1520px] px-3.5 py-6 pb-24 sm:px-8 lg:px-12 lg:py-10 lg:pb-14">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 mx-auto w-full max-w-[1520px] px-3.5 py-6 pb-24 sm:px-8 lg:px-12 lg:py-10 lg:pb-14 focus:outline-none"
+        >
           {children}
         </main>
       </div>
