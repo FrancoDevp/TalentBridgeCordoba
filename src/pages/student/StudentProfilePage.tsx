@@ -4,6 +4,7 @@ import { PortalLayout } from '../../components/PortalLayout';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { normalizeSkillSlug } from '../../lib/matching';
+import { downloadStudentCvPdf, getStudentCvPdfFilename } from '../../lib/cvPdfGenerator';
 import type { Modality, ProgramType, StudentProfile } from '../../types/domain';
 
 const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
@@ -17,7 +18,7 @@ export function StudentProfilePage() {
     addCustomSkillToCatalog,
     requestStudentDeletion,
   } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [draft, setDraft] = useState<StudentProfile>(activeStudent);
   const [skillQuery, setSkillQuery] = useState('');
@@ -34,7 +35,12 @@ export function StudentProfilePage() {
   });
 
   const handleSave = () => {
-    updateStudentProfile(draft);
+    const nextDraft: StudentProfile = {
+      ...draft,
+      cvFilename: draft.cvFilename?.trim() || getStudentCvPdfFilename(draft),
+    };
+    setDraft(nextDraft);
+    updateStudentProfile(nextDraft);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2500);
   };
@@ -56,14 +62,12 @@ export function StudentProfilePage() {
     handleAddSkill(created.slug || slug, created.displayName, true);
   };
 
-  const handleExportJson = () => {
-    const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `talent_bridge_${draft.firstName.toLowerCase()}_perfil.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDownloadCvPdf = () => {
+    downloadStudentCvPdf({
+      student: draft,
+      universities,
+      locale,
+    });
   };
 
   return (
@@ -76,14 +80,24 @@ export function StudentProfilePage() {
             </h1>
             <p className="mt-1 text-sm text-text-muted">{t.student.profileEditable}</p>
           </div>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2.5 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
-          >
-            <Check className="h-4 w-4" />
-            {savedNotice ? t.student.savedSuccess : t.student.saveChanges}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleDownloadCvPdf}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-surface px-4 py-2.5 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
+            >
+              <Download className="h-4 w-4 text-gold" />
+              {t.student.exportData}
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2.5 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+            >
+              <Check className="h-4 w-4" />
+              {savedNotice ? t.student.savedSuccess : t.student.saveChanges}
+            </button>
+          </div>
         </div>
 
         {/* Personal & Academic */}
@@ -178,6 +192,19 @@ export function StudentProfilePage() {
                 <option value="inside_cordoba">{t.programs.inside_cordoba}</option>
               </select>
             </div>
+          </div>
+
+          {/* Editable professional summary for the CV PDF */}
+          <div>
+            <label className="block text-xs font-semibold text-text-muted">
+              Resumen profesional / académico (se incluye en tu CV PDF)
+            </label>
+            <textarea
+              rows={3}
+              value={draft.cvSummary}
+              onChange={(e) => setDraft({ ...draft, cvSummary: e.target.value })}
+              className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text focus:border-gold focus:outline-none"
+            />
           </div>
 
           {/* CV replacement */}
@@ -369,8 +396,8 @@ export function StudentProfilePage() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
-              onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs font-semibold text-text hover:border-gold cursor-pointer"
+              onClick={handleDownloadCvPdf}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-surface-subtle px-3.5 py-2 text-xs font-semibold text-text hover:border-gold transition-colors duration-200 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 text-gold" />
               {t.student.exportData}

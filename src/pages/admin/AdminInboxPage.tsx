@@ -4,6 +4,7 @@ import {
   Calendar,
   CheckCheck,
   CheckCircle2,
+  Download,
   MessageSquareText,
   Send,
   ToggleLeft,
@@ -15,6 +16,7 @@ import { MatchBadge, StatusBadge } from '../../components/Badges';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
+import { downloadStudentCvPdf } from '../../lib/cvPdfGenerator';
 
 export function AdminInboxPage() {
   const {
@@ -28,7 +30,7 @@ export function AdminInboxPage() {
     sendFeedbackByCoord,
     confirmPlacement,
   } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [params, setParams] = useSearchParams();
 
   const activeTab = params.get('tab') === 'responses' ? 'responses' : 'validation';
@@ -206,9 +208,20 @@ export function AdminInboxPage() {
                               ({student.country})
                             </span>
                           </h2>
-                          <p className="text-xs text-text-muted">
-                            {student.career} · {uni?.shortName ?? student.universityOther} · CV:{' '}
-                            <strong className="font-medium text-text">{student.cvFilename}</strong>
+                          <p className="text-xs text-text-muted flex flex-wrap items-center gap-1.5">
+                            <span>
+                              {student.career} · {uni?.shortName ?? student.universityOther} ·
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadStudentCvPdf({ student, universities, locale })
+                              }
+                              className="inline-flex items-center gap-1 font-medium text-text underline decoration-gold-border underline-offset-2 hover:text-gold cursor-pointer"
+                            >
+                              <Download className="h-3 w-3 text-gold" />
+                              {student.cvFilename}
+                            </button>
                           </p>
                         </div>
                         <MatchBadge score={match.score} label={match.label} />

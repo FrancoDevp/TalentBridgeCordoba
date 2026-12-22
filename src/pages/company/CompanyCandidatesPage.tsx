@@ -19,6 +19,7 @@ import { MatchBadge, SkillBarCompare, StatusBadge } from '../../components/Badge
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
+import { downloadStudentCvPdf } from '../../lib/cvPdfGenerator';
 import type { Application, MatchResult, StudentProfile } from '../../types/domain';
 
 interface CandidateRow {
@@ -35,7 +36,7 @@ export function CompanyCandidatesPage() {
     currentNow,
     submitCompanyDecision,
   } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [params, setParams] = useSearchParams();
 
   const companyVacancies = useMemo(
@@ -174,23 +175,7 @@ export function CompanyCandidatesPage() {
   };
 
   const downloadSimulatedCv = (student: StudentProfile) => {
-    const content = `CURRICULUM VITAE — ${student.firstName} ${student.lastName}
-Email: ${student.email} | Tel: ${student.phone} | País: ${student.country}
-Carrera: ${student.career}
-Resumen: ${student.cvSummary}
-Habilidades (1-10):
-${student.skills.map((s) => `- ${s.displayName}: ${s.level}/10`).join('\n')}
-Idiomas:
-${student.languages.map((l) => `- ${l.language}: ${l.isNative ? 'Nativo' : l.level}`).join('\n')}
-Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hoursPerWeek} h/sem)
-`;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = student.cvFilename.replace(/\.pdf$/i, '.txt');
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadStudentCvPdf({ student, universities, locale });
   };
 
   const daysRemaining = selectedVacancy

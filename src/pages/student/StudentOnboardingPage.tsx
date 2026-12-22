@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Download,
   FileText,
   Plus,
   Search,
@@ -17,6 +18,7 @@ import { GlobalControls } from '../../components/GlobalControls';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { normalizeSkillSlug } from '../../lib/matching';
+import { downloadStudentCvPdf, getStudentCvPdfFilename } from '../../lib/cvPdfGenerator';
 import type {
   CefrLevel,
   LanguageEntry,
@@ -32,7 +34,7 @@ const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
 export function StudentOnboardingPage() {
   const { state, universities, addCustomSkillToCatalog, createStudentProfile, setActiveRole } =
     useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const navigate = useNavigate();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -141,10 +143,12 @@ export function StudentOnboardingPage() {
   const canProceedStep2 = skills.length > 0;
   const canSubmit = canProceedStep1 && canProceedStep2 && consentAccepted;
 
-  const handleFinish = (asDraft: boolean) => {
-    createStudentProfile({
-      firstName: firstName.trim() || 'Estudiante',
-      lastName: lastName.trim() || 'Internacional',
+  const buildProfilePayload = (asDraft: boolean) => {
+    const cleanFirst = firstName.trim() || 'Estudiante';
+    const cleanLast = lastName.trim() || 'Internacional';
+    return {
+      firstName: cleanFirst,
+      lastName: cleanLast,
       email: email.trim() || 'estudiante@talentbridge.cba',
       phone: phone.trim() || '+54 9 351 000-0000',
       country: country.trim() || 'Internacional',
@@ -154,8 +158,9 @@ export function StudentOnboardingPage() {
       programType,
       languages,
       skills,
-      cvFilename: cvFilename || 'CV_Estudiante_2026.pdf',
-      cvSummary: `${career.trim()} · ${country.trim()}. Habilidades destacadas: ${skills
+      cvFilename:
+        cvFilename || getStudentCvPdfFilename({ firstName: cleanFirst, lastName: cleanLast }),
+      cvSummary: `${career.trim() || 'Estudiante internacional'} · ${country.trim()}. Habilidades destacadas: ${skills
         .slice(0, 4)
         .map((s) => `${s.displayName} (${s.level}/10)`)
         .join(', ')}.`,
@@ -165,8 +170,12 @@ export function StudentOnboardingPage() {
       modalities,
       docsReady,
       privacyConsentAt: consentAccepted ? new Date().toISOString() : null,
-      profileStatus: asDraft ? 'draft' : 'pending_validation',
-    });
+      profileStatus: (asDraft ? 'draft' : 'pending_validation') as 'draft' | 'pending_validation',
+    };
+  };
+
+  const handleFinish = (asDraft: boolean) => {
+    createStudentProfile(buildProfilePayload(asDraft));
     setActiveRole('student');
     navigate('/estudiante');
   };
@@ -731,6 +740,22 @@ export function StudentOnboardingPage() {
                       {s.displayName}: <strong>{s.level}/10</strong>
                     </span>
                   ))}
+                </div>
+                <div className="pt-2 border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadStudentCvPdf({
+                        student: { id: 'preview', ...buildProfilePayload(false) },
+                        universities,
+                        locale,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-text underline decoration-gold-border underline-offset-4 hover:text-gold transition-colors duration-200 cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5 text-gold" />
+                    {t.student.exportData}
+                  </button>
                 </div>
               </div>
 
