@@ -91,15 +91,15 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
-      {/* Seamless Fixed Header at y=0 over full-bleed video hero, frosted surface on scroll */}
+      {/* Crisp Fixed Frosted Header — always centered and clean over video in Light & Dark */}
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
-            ? 'border-b border-border bg-surface/92 shadow-xs backdrop-blur-md'
-            : 'border-b border-transparent bg-transparent'
+            ? 'border-b border-border bg-surface/96 shadow-sm backdrop-blur-md'
+            : 'border-b border-border/75 bg-surface/88 backdrop-blur-md dark:bg-bg/80 dark:border-border/50'
         }`}
       >
-        <div className="mx-auto flex h-18 max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 xl:px-16">
           <Link to="/" className="shrink-0 focus:outline-none">
             <TalentBridgeLogo />
           </Link>
@@ -146,9 +146,9 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section — Full-viewport (100dvh) subtle background video pushing metrics cleanly below the fold */}
-      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-bg pt-18">
-        {/* Full-bleed high-resolution background video (native aspect ratio via object-cover, no distortion) */}
+      {/* Hero Section — Full-viewport (100dvh) background video with high-contrast Light Mode & cinematic Dark Mode */}
+      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-bg pt-16">
+        {/* Full-bleed high-resolution background video (preserves user's dark:opacity-[0.76]) */}
         <video
           ref={heroVideoRef}
           src="/hero-bg.mp4"
@@ -158,69 +158,71 @@ export function LandingPage() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.42] contrast-[1.06] saturate-[0.95] dark:opacity-[0.76] dark:contrast-[1.04]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.42] contrast-[1.08] saturate-[0.9] dark:opacity-[0.76] dark:contrast-[1.04]"
         />
 
-        {/* Balanced atmospheric veil: video reads clearly in Light & Dark while preserving sharp text contrast */}
+        {/* High-contrast directional veil: strong ivory protection on left in Light Mode, untouched cinematic balance in Dark Mode */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg/74 via-bg/28 to-bg/32 dark:from-bg/74 dark:via-bg/30 dark:to-bg/38"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FAF8F3]/95 via-[#FAF8F3]/75 to-[#FAF8F3]/45 dark:from-bg/74 dark:via-bg/30 dark:to-bg/38"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/30 via-transparent via-75% to-bg/90"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/20 via-transparent via-78% to-bg/92"
         />
 
         <div className="relative z-10 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-16 xl:px-16">
           {/* Left editorial column */}
           <div className="lg:col-span-6 space-y-6">
-            {/* Clean title line with Córdoba & Global flags (no star, >= 13px) */}
-
-            <h1 className="font-academic text-4xl font-normal leading-[1.06] tracking-[-0.03em] text-text sm:text-5xl xl:text-[3.75rem]">
+            <h1 className="font-academic text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-[#0D213D] dark:text-text sm:text-5xl xl:text-[3.75rem] drop-shadow-[0_1px_14px_rgba(250,248,243,0.85)] dark:drop-shadow-none">
               {t.landing.heroTitle}
             </h1>
 
-            <p className="max-w-[58ch] text-base font-normal leading-relaxed text-text-muted sm:text-[1.0625rem]">
+            <p className="max-w-[58ch] text-base font-normal leading-relaxed text-[#1E3352] dark:text-text-muted sm:text-[1.0625rem]">
               {t.landing.heroDesc}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to="/ingresar"
-                className="inline-flex items-center gap-2 rounded-lg bg-navy px-6 py-3.5 text-sm font-medium text-navy-fg shadow-xs hover:bg-navy-hover hover:-translate-y-0.5 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="inline-flex items-center gap-2 rounded-lg bg-navy px-6 py-3.5 text-sm font-medium text-navy-fg shadow-md hover:bg-navy-hover hover:-translate-y-0.5 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
                 <span>{t.landing.ctaPrimary}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/onboarding"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-text underline decoration-gold-border underline-offset-4 hover:text-gold hover:decoration-gold transition-colors duration-200"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface/90 px-4 py-3 text-sm font-medium text-[#0D213D] shadow-xs backdrop-blur-xs hover:border-gold hover:text-gold transition-colors duration-200 dark:border-transparent dark:bg-transparent dark:px-0 dark:py-0 dark:text-text dark:shadow-none dark:underline dark:decoration-gold-border dark:underline-offset-4"
               >
                 <span>{t.landing.ctaSecondary}</span>
               </Link>
             </div>
 
-            <p className="pt-2 text-[13px] font-normal text-text-muted">
+            <p className="pt-1 text-[13px] font-medium text-[#243957] dark:font-normal dark:text-text-muted">
               {t.landing.endorsement}
             </p>
           </div>
 
-          {/* Right ornate architectural arch frame — unobstructed so the arch & campus photo shine */}
+          {/* Right ornate architectural arch frame — crisp contrast in Light Mode */}
           <div className="lg:col-span-6">
             <div className="relative mx-auto w-full max-w-2xl xl:max-w-[760px]">
               <HeroArchFrame
                 imageSrc="/hero-campus.jpg"
                 imageAlt="Talent Bridge Córdoba — Campus e innovación"
               />
-              {/* Clean typographic caption anchored cleanly under the sill instead of cluttered floating pills */}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[13px] text-text-muted">
-                <span className="font-medium text-text">{t.landing.chipHub}</span>
-                <span aria-hidden="true" className="text-gold">·</span>
-                <span>{t.landing.chipCompanies}</span>
-                <span aria-hidden="true" className="text-gold">·</span>
-                <span>{t.landing.chipCountries}</span>
-                <span aria-hidden="true" className="text-gold">·</span>
-                <span>{t.landing.chipMatch}</span>
+              {/* High-contrast frosted caption strip in Light Mode, seamless text strip in Dark Mode */}
+              <div className="mt-4 flex justify-center">
+                <div className="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-full border border-border-strong/80 bg-surface/92 px-5 py-1.5 text-[13px] text-[#1E3352] shadow-sm backdrop-blur-sm dark:border-transparent dark:bg-transparent dark:px-0 dark:py-0 dark:text-text-muted dark:shadow-none dark:backdrop-blur-none">
+                  <span className="font-semibold text-[#0D213D] dark:font-medium dark:text-text">
+                    {t.landing.chipHub}
+                  </span>
+                  <span aria-hidden="true" className="text-gold">·</span>
+                  <span>{t.landing.chipCompanies}</span>
+                  <span aria-hidden="true" className="text-gold">·</span>
+                  <span>{t.landing.chipCountries}</span>
+                  <span aria-hidden="true" className="text-gold">·</span>
+                  <span>{t.landing.chipMatch}</span>
+                </div>
               </div>
             </div>
           </div>
