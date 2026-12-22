@@ -177,18 +177,18 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-26 bg-gradient-to-b from-transparent via-bg-band/35 to-bg-band"
         />
 
-        <div className="relative z-20 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pt-12 pb-24 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">
-          {/* Left editorial column (crisp ivory/white over dark-scrimmed video) */}
-          <div className="lg:col-span-6 space-y-6">
-            <h1 className="font-academic text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-[#FAF8F3] sm:text-5xl xl:text-[3.75rem] drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
+        <div className="relative z-20 mx-auto w-full max-w-[1600px] px-5 pt-12 pb-24 sm:px-8 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">
+          {/* Full-stage editorial hero typography over unobstructed video */}
+          <div className="max-w-3xl space-y-6">
+            <h1 className="font-academic text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-[#FAF8F3] sm:text-5xl lg:text-6xl xl:text-[4.15rem] drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
               {t.landing.heroTitle}
             </h1>
 
-            <p className="max-w-[58ch] text-base font-normal leading-relaxed text-[#E2E8F0] sm:text-[1.0625rem]">
+            <p className="max-w-[58ch] text-base font-normal leading-relaxed text-[#E2E8F0] sm:text-lg">
               {t.landing.heroDesc}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-5 pt-2">
               <Link
                 to="/ingresar"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#D3A656] px-6 py-3.5 text-sm font-semibold text-[#0D1829] shadow-md hover:bg-[#E0B66B] hover:-translate-y-0.5 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -202,16 +202,6 @@ export function LandingPage() {
               >
                 <span>{t.landing.ctaSecondary}</span>
               </Link>
-            </div>
-          </div>
-
-          {/* Right ornate architectural arch frame */}
-          <div className="lg:col-span-6">
-            <div className="relative mx-auto w-full max-w-2xl xl:max-w-[760px]">
-              <HeroArchFrame
-                imageSrc="/hero-campus.jpg"
-                imageAlt="Talent Bridge Córdoba — Campus e innovación"
-              />
             </div>
           </div>
         </div>
@@ -244,18 +234,29 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* SECTION 1: Soluciones — Open architectural 3-column rhythm separated by fine hairlines (no heavy card cages) */}
+      {/* SECTION 1: Soluciones — Editorial header with architectural arch visual on the right + 3-actor hairline row */}
       <section
         id="soluciones"
         className="scroll-mt-20 mx-auto w-full max-w-[1600px] px-5 py-20 sm:px-8 lg:px-12 xl:px-16"
       >
-        <div className="max-w-[60ch]">
-          <h2 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
-            {t.landing.ecoTitle}
-          </h2>
-          <p className="mt-3 text-base text-text-muted">
-            {t.landing.ecoSubtitle}
-          </p>
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-6 max-w-[56ch]">
+            <h2 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl lg:text-4xl leading-tight">
+              {t.landing.ecoTitle}
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-text-muted">
+              {t.landing.ecoSubtitle}
+            </p>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="mx-auto w-full max-w-xl lg:ml-auto lg:mr-0">
+              <HeroArchFrame
+                imageSrc="/hero-campus.jpg"
+                imageAlt="Talent Bridge Córdoba — Ecosistema académico y empresarial"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-10 border-t border-border pt-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
