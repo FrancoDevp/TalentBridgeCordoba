@@ -174,7 +174,7 @@ export function LandingPage() {
         {/* Silky bottom dissolve from dark hero into the next section's surface (eliminates hard edge in Light & Dark) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-36 bg-gradient-to-b from-transparent via-bg-band/55 to-bg-band"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-26 bg-gradient-to-b from-transparent via-bg-band/35 to-bg-band"
         />
 
         <div className="relative z-20 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pt-12 pb-24 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">
@@ -203,10 +203,6 @@ export function LandingPage() {
                 <span>{t.landing.ctaSecondary}</span>
               </Link>
             </div>
-
-            <p className="pt-1 text-[13px] font-normal text-[#CBD5E1]">
-              {t.landing.endorsement}
-            </p>
           </div>
 
           {/* Right ornate architectural arch frame */}

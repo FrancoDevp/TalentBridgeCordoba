@@ -27,7 +27,6 @@ export const translations = {
         'La plataforma institucional que vincula a estudiantes internacionales y nómades digitales con vacantes y proyectos en los clústeres productivos de Córdoba Capital, con matching explicable y trazabilidad completa.',
       ctaPrimary: 'Explorar Demo Interactiva',
       ctaSecondary: 'Completar Perfil de Estudiante',
-      endorsement: 'Articulación con las 8 universidades de Córdoba y 9 clústeres productivos.',
       chipCompanies: '9 Clústeres Productivos',
       chipCountries: 'Talento de +35 Países',
       chipMatch: 'Matching Explicable 1–10',
