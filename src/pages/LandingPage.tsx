@@ -158,13 +158,13 @@ export function LandingPage() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.34] contrast-[1.06] saturate-[0.9] dark:opacity-[0.76] dark:contrast-[1.04]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.42] contrast-[1.08] saturate-[0.9] dark:opacity-[0.76] dark:contrast-[1.04]"
         />
 
-        {/* High-contrast directional veil: strong ivory protection on left in Light Mode, cinematic balance in Dark Mode */}
+        {/* High-contrast directional veil: strong ivory protection on left in Light Mode, untouched cinematic balance in Dark Mode */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FAF8F3]/96 via-[#FAF8F3]/80 to-[#FAF8F3]/45 dark:from-bg/74 dark:via-bg/30 dark:to-bg/38"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FAF8F3]/95 via-[#FAF8F3]/75 to-[#FAF8F3]/45 dark:from-bg/74 dark:via-bg/30 dark:to-bg/38"
         />
         <div
           aria-hidden="true"

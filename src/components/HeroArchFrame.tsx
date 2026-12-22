@@ -93,32 +93,32 @@ export function HeroArchFrame({
           </linearGradient>
         </defs>
 
-        {/* === ARCHITECTURAL PORTICO LINE-ART (Background Structure) === */}
-        <g className="stroke-[#9E7228] dark:stroke-gold/65" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        {/* === ARCHITECTURAL PORTICO LINE-ART (Golden architectural frame over dark-scrimmed video) === */}
+        <g className="stroke-[#D7AD61]/75" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           {/* Top Stepped Cornice / Entablature */}
-          <rect x="34" y="18" width="692" height="10" rx="1" className="fill-[#FAF8F3]/92 dark:fill-surface/45" />
+          <rect x="34" y="18" width="692" height="10" rx="1" className="fill-[#0D1829]/55" />
           <line x1="42" y1="28" x2="718" y2="28" />
-          <rect x="46" y="28" width="668" height="11" className="fill-[#FAF8F3]/85 dark:fill-surface/35" />
+          <rect x="46" y="28" width="668" height="11" className="fill-[#0D1829]/45" />
           <line x1="54" y1="39" x2="706" y2="39" />
           {/* Left & Right Capital Brackets */}
-          <path d="M 46 39 L 54 49 L 86 49 L 86 39" className="fill-[#FAF8F3]/82 dark:fill-surface/30" />
-          <path d="M 714 39 L 706 49 L 674 49 L 674 39" className="fill-[#FAF8F3]/82 dark:fill-surface/30" />
+          <path d="M 46 39 L 54 49 L 86 49 L 86 39" className="fill-[#0D1829]/40" />
+          <path d="M 714 39 L 706 49 L 674 49 L 674 39" className="fill-[#0D1829]/40" />
 
           {/* Left Pilaster / Fluted Column */}
-          <rect x="54" y="49" width="32" height="395" className="fill-[#FAF8F3]/85 dark:fill-surface/30" />
+          <rect x="54" y="49" width="32" height="395" className="fill-[#0D1829]/45" />
           <line x1="63" y1="62" x2="63" y2="432" strokeOpacity="0.65" />
           <line x1="77" y1="62" x2="77" y2="432" strokeOpacity="0.65" />
           {/* Left Column Base Plinth */}
-          <rect x="44" y="444" width="52" height="10" rx="1" className="fill-[#FAF8F3]/92 dark:fill-surface/40" />
-          <rect x="36" y="454" width="68" height="8" rx="1" className="fill-[#FAF8F3]/95 dark:fill-surface/45" />
+          <rect x="44" y="444" width="52" height="10" rx="1" className="fill-[#0D1829]/55" />
+          <rect x="36" y="454" width="68" height="8" rx="1" className="fill-[#0D1829]/60" />
 
           {/* Right Pilaster / Fluted Column */}
-          <rect x="674" y="49" width="32" height="395" className="fill-[#FAF8F3]/85 dark:fill-surface/30" />
+          <rect x="674" y="49" width="32" height="395" className="fill-[#0D1829]/45" />
           <line x1="683" y1="62" x2="683" y2="432" strokeOpacity="0.65" />
           <line x1="697" y1="62" x2="697" y2="432" strokeOpacity="0.65" />
           {/* Right Column Base Plinth */}
-          <rect x="664" y="444" width="52" height="10" rx="1" className="fill-[#FAF8F3]/92 dark:fill-surface/40" />
-          <rect x="656" y="454" width="68" height="8" rx="1" className="fill-[#FAF8F3]/95 dark:fill-surface/45" />
+          <rect x="664" y="444" width="52" height="10" rx="1" className="fill-[#0D1829]/55" />
+          <rect x="656" y="454" width="68" height="8" rx="1" className="fill-[#0D1829]/60" />
 
           {/* Ornate Spandrel Blind Arches (Top-Left Corner) */}
           <path d="M 96 154 L 96 64 C 96 54, 114 54, 114 64 L 114 132" strokeOpacity="0.7" />
@@ -158,7 +158,7 @@ export function HeroArchFrame({
         {/* Inner Crisp Gold-Border Rim around the Arch Opening */}
         <path
           d="M 96 444 L 96 244 C 96 106, 224 44, 380 44 C 536 44, 664 106, 664 244 L 664 444 Z"
-          className="stroke-[#9E7228] dark:stroke-gold/80"
+          className="stroke-[#D7AD61]/90"
           strokeWidth="2"
           fill="none"
         />
