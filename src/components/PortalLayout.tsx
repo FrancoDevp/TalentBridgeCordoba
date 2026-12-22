@@ -49,8 +49,6 @@ export function PortalLayout({
         (role === 'company' && n.targetEntityId === activeCompany.id))
   ).length;
 
-  const isV1 = state.workflowConfig.requireCoordinatorValidation;
-
   const navItems: NavItem[] =
     role === 'student'
       ? [
@@ -86,9 +84,7 @@ export function PortalLayout({
       ? activeStudent.career
       : role === 'company'
       ? activeCompany.contactName
-      : isV1
-      ? t.nav.workflowV1
-      : t.nav.workflowV2;
+      : 'Study Córdoba';
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col lg:flex-row">
@@ -102,12 +98,7 @@ export function PortalLayout({
 
         {/* Clean typographic actor context (no nested box-in-box) */}
         <div className="border-b border-border px-5 py-4">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-gold">{t.roles[role]}</span>
-            <span className="tabular-nums-clean text-text-muted font-medium">
-              {isV1 ? 'V1' : 'V2'}
-            </span>
-          </div>
+          <span className="text-xs font-medium text-gold">{t.roles[role]}</span>
           <p className="mt-1 text-sm font-medium text-text truncate">{actorLabel}</p>
           <p className="mt-0.5 text-xs text-text-muted truncate">{actorSub}</p>
         </div>

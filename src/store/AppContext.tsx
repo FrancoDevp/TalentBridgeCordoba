@@ -58,7 +58,12 @@ function loadState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return buildInitialState();
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
-    return { ...buildInitialState(), ...parsed };
+    return {
+      ...buildInitialState(),
+      ...parsed,
+      // Always enforce V1 supervised workflow in the live presentation app
+      workflowConfig: INITIAL_WORKFLOW_CONFIG,
+    };
   } catch {
     return buildInitialState();
   }

@@ -7,8 +7,6 @@ import {
   RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
-  ToggleLeft,
-  ToggleRight,
   X,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
@@ -24,15 +22,12 @@ export function DemoSwitcher() {
     setActiveRole,
     setActiveStudentId,
     setActiveCompanyId,
-    toggleWorkflowMode,
     advanceSimulatedDays,
     resetDemo,
     currentNow,
   } = useApp();
   const { t } = useI18n();
   const navigate = useNavigate();
-
-  const isV1 = state.workflowConfig.requireCoordinatorValidation;
 
   const goRole = (role: UserRole) => {
     setActiveRole(role);
@@ -153,37 +148,6 @@ export function DemoSwitcher() {
             </div>
           </div>
 
-          {/* V1 vs V2 Live Toggle */}
-          <div className="mt-3 rounded-lg border border-gold-border bg-gold-soft p-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-text">
-                {t.common.switchWorkflow}
-              </span>
-              <button
-                type="button"
-                onClick={toggleWorkflowMode}
-                className="inline-flex items-center gap-1 rounded-md bg-navy px-2 py-1 text-[11px] font-semibold text-navy-fg cursor-pointer"
-              >
-                {isV1 ? (
-                  <>
-                    <ToggleLeft className="h-3.5 w-3.5" />
-                    {t.nav.workflowV1}
-                  </>
-                ) : (
-                  <>
-                    <ToggleRight className="h-3.5 w-3.5" />
-                    {t.nav.workflowV2}
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="mt-1 text-[10.5px] leading-snug text-text-muted">
-              {isV1
-                ? 'Estudiante → Lisandro valida → Empresa → Feedback vía Lisandro'
-                : 'Estudiante → Empresa directa → Entrevista y feedback directos'}
-            </p>
-          </div>
-
           {/* SLA clock & reset */}
           <div className="mt-3 flex items-center justify-between gap-1.5 border-t border-border pt-3">
             <div className="flex gap-1.5">
@@ -222,9 +186,7 @@ export function DemoSwitcher() {
         className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-navy px-4 py-2.5 text-xs font-semibold text-navy-fg shadow-lg hover:bg-navy-hover transition-all cursor-pointer"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
-        <span>
-          {t.nav.demoMode} · {isV1 ? 'V1' : 'V2'}
-        </span>
+        <span>{t.nav.demoMode}</span>
       </button>
     </div>
   );

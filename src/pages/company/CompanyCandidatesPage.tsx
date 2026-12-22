@@ -61,11 +61,7 @@ export function CompanyCandidatesPage() {
   } | null>(null);
   const [selectedReasons, setSelectedReasons] = useState<string[]>([]);
   const [feedbackText, setFeedbackText] = useState('');
-  const [directInterviewAt, setDirectInterviewAt] = useState('2026-08-29T15:00');
-  const [directInterviewLink, setDirectInterviewLink] = useState('https://meet.google.com/tb-cba-demo');
   const [formError, setFormError] = useState<string | null>(null);
-
-  const isV2Direct = !state.workflowConfig.requireCoordinatorValidation;
 
   const rows: CandidateRow[] = useMemo(() => {
     if (!selectedVacancy) return [];
@@ -159,12 +155,6 @@ export function CompanyCandidatesPage() {
       reasons: selectedReasons,
       feedbackText: feedbackText.trim(),
       microTestPrompt: decisionModal.decision === 'micro_test' ? feedbackText.trim() : undefined,
-      directInterviewAt:
-        isV2Direct && decisionModal.decision === 'ok'
-          ? new Date(directInterviewAt).toISOString()
-          : undefined,
-      directInterviewLink:
-        isV2Direct && decisionModal.decision === 'ok' ? directInterviewLink.trim() : undefined,
     });
     setDecisionModal(null);
   };
@@ -531,41 +521,11 @@ export function CompanyCandidatesPage() {
               />
               <div className="flex items-center justify-between text-xs text-text-muted">
                 <span>
-                  {isV2Direct
-                    ? 'Modo V2: este feedback llegará directo al estudiante.'
-                    : 'Modo V1: este feedback llega a Lisandro para comunicarlo al estudiante.'}
+                  Este feedback llega a Coordinación (Lisandro) para comunicarlo al estudiante.
                 </span>
                 <span className="tabular-nums-clean">{feedbackText.trim().length} / 15+</span>
               </div>
             </div>
-
-            {/* Direct interview scheduling in V2 mode */}
-            {isV2Direct && decisionModal.decision === 'ok' && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-border pt-4">
-                <div>
-                  <label className="block text-xs font-medium text-text-muted">
-                    {t.company.directInterviewLabel}
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={directInterviewAt}
-                    onChange={(e) => setDirectInterviewAt(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-2.5 py-2 text-xs text-text"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-text-muted">
-                    {t.company.directInterviewLink}
-                  </label>
-                  <input
-                    type="url"
-                    value={directInterviewLink}
-                    onChange={(e) => setDirectInterviewLink(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-2.5 py-2 text-xs text-text"
-                  />
-                </div>
-              </div>
-            )}
 
             {formError && (
               <p className="rounded-lg bg-danger-soft px-3 py-2 text-xs font-medium text-danger">

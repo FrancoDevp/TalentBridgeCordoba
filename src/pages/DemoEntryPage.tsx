@@ -5,8 +5,6 @@ import {
   Building2,
   GraduationCap,
   ShieldCheck,
-  ToggleLeft,
-  ToggleRight,
 } from 'lucide-react';
 import { TalentBridgeLogo } from '../components/TalentBridgeLogo';
 import { GlobalControls } from '../components/GlobalControls';
@@ -19,12 +17,9 @@ export function DemoEntryPage() {
     setActiveRole,
     setActiveStudentId,
     setActiveCompanyId,
-    toggleWorkflowMode,
   } = useApp();
   const { t } = useI18n();
   const navigate = useNavigate();
-
-  const isV1 = state.workflowConfig.requireCoordinatorValidation;
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
@@ -46,30 +41,11 @@ export function DemoEntryPage() {
           {t.brand.name}
         </Link>
 
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-academic text-3xl font-bold text-text">{t.nav.portalAccess}</h1>
-            <p className="mt-1 text-sm text-text-muted">
-              {t.landing.enterAs}
-            </p>
-          </div>
-
-          {/* Workflow mode switch */}
-          <button
-            type="button"
-            onClick={toggleWorkflowMode}
-            className="inline-flex items-center gap-2 rounded-lg border border-gold-border bg-gold-soft px-3.5 py-2 text-xs font-semibold text-text hover:border-gold cursor-pointer self-start"
-          >
-            {isV1 ? (
-              <ToggleLeft className="h-4 w-4 text-gold" />
-            ) : (
-              <ToggleRight className="h-4 w-4 text-success" />
-            )}
-            <span>
-              {t.common.switchWorkflow}:{' '}
-              <strong>{isV1 ? t.nav.workflowV1 : t.nav.workflowV2}</strong>
-            </span>
-          </button>
+        <div className="mt-4">
+          <h1 className="font-academic text-3xl font-bold text-text">{t.nav.portalAccess}</h1>
+          <p className="mt-1 text-sm text-text-muted">
+            {t.landing.enterAs}
+          </p>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -185,10 +161,7 @@ export function DemoEntryPage() {
               </p>
 
               <div className="mt-4 rounded-lg border border-border bg-surface-subtle p-3 text-xs text-text-muted">
-                <strong className="text-text">{isV1 ? t.nav.workflowV1 : t.nav.workflowV2}:</strong>{' '}
-                {isV1
-                  ? 'Validación previa activa y devolución de feedback centralizada.'
-                  : 'Postulaciones llegan directo a la empresa; Coordinación audita SLA y métricas.'}
+                Validación previa de perfiles y habilidades, envío a empresas, coordinación de entrevistas y devolución de feedback al estudiante.
               </div>
             </div>
 

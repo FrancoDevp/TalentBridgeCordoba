@@ -9,8 +9,6 @@ import {
   Eye,
   MessageSquareText,
   Send,
-  ToggleLeft,
-  ToggleRight,
   X,
 } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
@@ -25,7 +23,6 @@ export function AdminInboxPage() {
   const {
     state,
     universities,
-    toggleWorkflowMode,
     validateApplication,
     validateAllPending,
     requestProfileFix,
@@ -37,7 +34,6 @@ export function AdminInboxPage() {
   const [params, setParams] = useSearchParams();
 
   const activeTab = params.get('tab') === 'responses' ? 'responses' : 'validation';
-  const isV1 = state.workflowConfig.requireCoordinatorValidation;
 
   const pendingValidations = state.applications.filter((a) => a.status === 'en_validacion');
   const companyReplies = state.applications.filter(
@@ -109,30 +105,15 @@ export function AdminInboxPage() {
   return (
     <PortalLayout role="admin">
       <div className="space-y-8">
-        {/* Clean Header + Workflow Switch */}
-        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
-              {t.admin.inboxTitle}
-            </h1>
-            <p className="text-sm text-text-muted max-w-[62ch]">{t.admin.inboxSubtitle}</p>
-          </div>
-
-          <button
-            type="button"
-            onClick={toggleWorkflowMode}
-            className="inline-flex items-center gap-2 rounded-lg border border-gold-border bg-surface px-3.5 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer self-start"
-          >
-            {isV1 ? (
-              <ToggleLeft className="h-4 w-4 text-gold" />
-            ) : (
-              <ToggleRight className="h-4 w-4 text-success" />
-            )}
-            <span>{isV1 ? t.nav.workflowV1 : t.nav.workflowV2}</span>
-          </button>
+        {/* Clean Header */}
+        <div className="border-b border-border pb-6 space-y-1">
+          <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
+            {t.admin.inboxTitle}
+          </h1>
+          <p className="text-sm text-text-muted max-w-[62ch]">{t.admin.inboxSubtitle}</p>
         </div>
 
-        {/* Unified 3-column hairline metric strip (replaces 3 boxed cards) */}
+        {/* Unified 3-column hairline metric strip */}
         <div className="grid grid-cols-1 gap-y-4 border-b border-border pb-6 sm:grid-cols-3 sm:divide-x sm:divide-border">
           <div className="sm:pr-6">
             <p className="text-xs font-medium text-text-muted">{t.admin.kpiToValidate}</p>
@@ -140,9 +121,7 @@ export function AdminInboxPage() {
               <span className="font-academic tabular-nums-clean text-3xl font-medium text-text">
                 {pendingValidations.length}
               </span>
-              <span className="text-xs font-medium text-gold">
-                {isV1 ? 'Modo V1 activo' : 'Omitido en V2'}
-              </span>
+              <span className="text-xs font-medium text-gold">En espera de revisión</span>
             </div>
           </div>
 
@@ -214,15 +193,9 @@ export function AdminInboxPage() {
           )}
         </div>
 
-        {/* TAB 1: Validation Queue (hairline-separated list) */}
+        {/* TAB 1: Validation Queue */}
         {activeTab === 'validation' && (
           <div className="space-y-4">
-            {!isV1 && (
-              <div className="border-l-2 border-success pl-4 py-1 text-xs text-success font-medium">
-                Modo V2 Directo activo: las nuevas postulaciones se envían automáticamente a la empresa sin validación previa de Coordinación.
-              </div>
-            )}
-
             {pendingValidations.length === 0 ? (
               <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
             ) : (
