@@ -2,6 +2,17 @@ import type { Locale, StudentProfile } from '../types/domain';
 
 export const COORDINATOR_EMAIL = 'lisandro@test.com';
 
+function buildGmailComposeUrl(subject: string, body: string): string {
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: COORDINATOR_EMAIL,
+    su: subject,
+    body,
+  });
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
 export function buildCancelMatchMailto(params: {
   locale: Locale;
   student: StudentProfile;
@@ -33,7 +44,7 @@ export function buildCancelMatchMailto(params: {
       .filter((line) => line !== null)
       .join('\n');
 
-    return `mailto:${COORDINATOR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return buildGmailComposeUrl(subject, body);
   }
 
   if (locale === 'pt') {
@@ -57,7 +68,7 @@ export function buildCancelMatchMailto(params: {
       .filter((line) => line !== null)
       .join('\n');
 
-    return `mailto:${COORDINATOR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return buildGmailComposeUrl(subject, body);
   }
 
   // Español neutro argentino (default)
@@ -81,5 +92,5 @@ export function buildCancelMatchMailto(params: {
     .filter((line) => line !== null)
     .join('\n');
 
-  return `mailto:${COORDINATOR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return buildGmailComposeUrl(subject, body);
 }

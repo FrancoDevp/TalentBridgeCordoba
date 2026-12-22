@@ -322,6 +322,8 @@ export function StudentOpportunitiesPage() {
                         <p className="text-text-muted">{t.student.cancelMatchPrompt}</p>
                         <a
                           href={cancelHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 font-medium text-text underline decoration-gold-border underline-offset-4 hover:text-gold hover:decoration-gold transition-colors duration-200"
                         >
                           <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
