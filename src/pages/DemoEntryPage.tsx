@@ -85,15 +85,15 @@ export function DemoEntryPage() {
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
       <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-          <Link to="/" className="flex items-center gap-3">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:px-8 lg:px-12">
+          <Link to="/" className="flex items-center gap-2 min-w-0">
             <TalentBridgeLogo />
           </Link>
           <GlobalControls />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-10 sm:px-8 lg:px-12">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text"
