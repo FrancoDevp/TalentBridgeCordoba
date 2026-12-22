@@ -1,4 +1,11 @@
 import { supabase } from './supabase';
+import {
+  extractStorageCvPath,
+  isStorageCvRef,
+  sanitizeSafeUrl,
+  toStorageCvRef,
+  validateCvFile,
+} from './security';
 import type {
   Application,
   AppNotification,
@@ -317,7 +324,12 @@ export async function upsertSkill(slug: string, displayName: string, category = 
 
 export async function uploadCustomCvToStorage(studentId: string, file: File): Promise<string | null> {
   if (!supabase) return null;
-  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const check = validateCvFile(file);
+  if (!check.valid) {
+    console.warn('[Supabase Storage] Archivo rechazado:', check.error);
+    return null;
+  }
+  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 100);
   const path = `${studentId}/${Date.now()}_${cleanName}`;
   const { error } = await supabase.storage.from('cvs').upload(path, file, {
     upsert: true,
@@ -327,6 +339,51 @@ export async function uploadCustomCvToStorage(studentId: string, file: File): Pr
     console.warn('[Supabase Storage] Error al subir CV:', error.message);
     return null;
   }
-  const { data } = supabase.storage.from('cvs').getPublicUrl(path);
-  return data.publicUrl;
+  // Store private storage reference; downloads use short-lived Signed URLs via RLS
+  return toStorageCvRef(path);
+}
+
+export async function deleteCustomCvFromStorage(refOrUrl?: string | null): Promise<void> {
+  if (!supabase || !isStorageCvRef(refOrUrl)) return;
+  const path = extractStorageCvPath(refOrUrl);
+  const { error } = await supabase.storage.from('cvs').remove([path]);
+  if (error) {
+    console.warn('[Supabase Storage] No se pudo eliminar CV anterior:', error.message);
+  }
+}
+
+export async function resolveSecureCvUrl(refOrUrl?: string | null): Promise<string | null> {
+  if (!refOrUrl) return null;
+  if (isStorageCvRef(refOrUrl)) {
+    if (!supabase) return null;
+    const path = extractStorageCvPath(refOrUrl);
+    const { data, error } = await supabase.storage
+      .from('cvs')
+      .createSignedUrl(path, 300); // 5 minutes expiry
+    if (error || !data?.signedUrl) {
+      console.warn('[Supabase Storage] No se pudo generar Signed URL:', error?.message);
+      return null;
+    }
+    return sanitizeSafeUrl(data.signedUrl);
+  }
+  return sanitizeSafeUrl(refOrUrl, { allowLocalCvData: true });
+}
+
+export async function openCustomCvSecurely(
+  refOrUrl: string | undefined | null,
+  filename: string
+): Promise<boolean> {
+  const safeUrl = await resolveSecureCvUrl(refOrUrl);
+  if (!safeUrl) return false;
+  const link = document.createElement('a');
+  link.href = safeUrl;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  if (safeUrl.startsWith('blob:') || safeUrl.startsWith('data:')) {
+    link.download = filename;
+  }
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return true;
 }

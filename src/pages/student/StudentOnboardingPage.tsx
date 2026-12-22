@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,8 +16,10 @@ import {
 import { TalentBridgeLogo } from '../../components/TalentBridgeLogo';
 import { GlobalControls } from '../../components/GlobalControls';
 import { useApp } from '../../store/AppContext';
+import { useAuth } from '../../store/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { normalizeSkillSlug } from '../../lib/matching';
+import { validateCvFile } from '../../lib/security';
 import { downloadStudentCvPdf, getStudentCvPdfFilename } from '../../lib/cvPdfGenerator';
 import type {
   CefrLevel,
@@ -34,10 +36,13 @@ const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
 export function StudentOnboardingPage() {
   const { state, universities, addCustomSkillToCatalog, createStudentProfile, setActiveRole } =
     useApp();
+  const { authEnabled, profile, linkStudentProfile } = useAuth();
   const { t, locale } = useI18n();
   const navigate = useNavigate();
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [cvUploadError, setCvUploadError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Step 1 — Tus datos y CV (SIN Universidad de origen, SIN Nivel; Carrera manual!)
   const [cvFilename, setCvFilename] = useState('');
@@ -88,9 +93,32 @@ export function StudentOnboardingPage() {
     ]);
   };
 
+  // Prefill email and name when authenticated via Supabase Auth
+  useEffect(() => {
+    if (profile?.email && !email) {
+      setEmail(profile.email);
+    }
+    if (profile?.fullName && !firstName && !lastName) {
+      const parts = profile.fullName.trim().split(/\s+/);
+      if (parts.length >= 2) {
+        setFirstName(parts[0]);
+        setLastName(parts.slice(1).join(' '));
+      } else if (parts.length === 1) {
+        setFirstName(parts[0]);
+      }
+    }
+  }, [profile, email, firstName, lastName]);
+
   const handleCvFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
-    if (f) setCvFilename(f.name);
+    if (!f) return;
+    const check = validateCvFile(f);
+    if (!check.valid) {
+      setCvUploadError(check.error);
+      return;
+    }
+    setCvUploadError(null);
+    setCvFilename(f.name);
   };
 
   const filteredCatalog = state.skillsCatalog.filter((item) => {
@@ -174,9 +202,17 @@ export function StudentOnboardingPage() {
     };
   };
 
-  const handleFinish = (asDraft: boolean) => {
-    createStudentProfile(buildProfilePayload(asDraft));
+  const handleFinish = async (asDraft: boolean) => {
+    if (submitting) return;
+    setSubmitting(true);
+    const created = createStudentProfile(buildProfilePayload(asDraft));
+    if (authEnabled && profile?.role === 'student' && !profile.studentId) {
+      // Wait briefly so students row upsert lands before linking
+      await new Promise((r) => setTimeout(r, 450));
+      await linkStudentProfile(created.id);
+    }
     setActiveRole('student');
+    setSubmitting(false);
     navigate('/estudiante');
   };
 
@@ -272,6 +308,9 @@ export function StudentOnboardingPage() {
                     />
                   </label>
                 </div>
+                {cvUploadError && (
+                  <p className="mt-2 text-xs font-medium text-danger">{cvUploadError}</p>
+                )}
               </div>
 
               {/* Basic personal fields */}

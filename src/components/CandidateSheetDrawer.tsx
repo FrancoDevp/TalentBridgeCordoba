@@ -3,6 +3,7 @@ import { Calendar, Download, Globe, Mail, Phone, ShieldCheck, X } from 'lucide-r
 import { MatchBadge, SkillBarCompare, StatusBadge } from './Badges';
 import { useI18n } from '../i18n/I18nContext';
 import { downloadStudentCvPdf } from '../lib/cvPdfGenerator';
+import { openCustomCvSecurely } from '../lib/supabaseRepo';
 import type {
   Application,
   MatchResult,
@@ -97,14 +98,19 @@ export function CandidateSheetDrawer({
 
             <div className="flex flex-wrap items-center gap-2">
               {student.customCvDataUrl && student.customCvFilename && (
-                <a
-                  href={student.customCvDataUrl}
-                  download={student.customCvFilename}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
+                <button
+                  type="button"
+                  onClick={() =>
+                    void openCustomCvSecurely(
+                      student.customCvDataUrl,
+                      student.customCvFilename || 'CV.pdf'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   CV adjunto ({student.customCvFilename.slice(0, 18)})
-                </a>
+                </button>
               )}
               <button
                 type="button"

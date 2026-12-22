@@ -18,6 +18,7 @@ import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
 import { downloadStudentCvPdf } from '../../lib/cvPdfGenerator';
+import { openCustomCvSecurely } from '../../lib/supabaseRepo';
 
 export function AdminInboxPage() {
   const {
@@ -229,14 +230,19 @@ export function AdminInboxPage() {
                               {student.career} · {uni?.shortName ?? student.universityOther} ·
                             </span>
                             {student.customCvDataUrl && student.customCvFilename && (
-                              <a
-                                href={student.customCvDataUrl}
-                                download={student.customCvFilename}
-                                className="inline-flex items-center gap-1 font-medium text-gold underline decoration-gold-border underline-offset-2 hover:text-text"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void openCustomCvSecurely(
+                                    student.customCvDataUrl,
+                                    student.customCvFilename || 'CV.pdf'
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 font-medium text-gold underline decoration-gold-border underline-offset-2 hover:text-text cursor-pointer"
                               >
                                 <Download className="h-3 w-3" />
                                 CV adjunto: {student.customCvFilename}
-                              </a>
+                              </button>
                             )}
                             <button
                               type="button"

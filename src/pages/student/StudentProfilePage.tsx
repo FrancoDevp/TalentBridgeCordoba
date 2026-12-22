@@ -5,7 +5,12 @@ import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { normalizeSkillSlug } from '../../lib/matching';
 import { downloadStudentCvPdf, getStudentCvPdfFilename } from '../../lib/cvPdfGenerator';
-import { uploadCustomCvToStorage } from '../../lib/supabaseRepo';
+import { validateCvFile } from '../../lib/security';
+import {
+  deleteCustomCvFromStorage,
+  openCustomCvSecurely,
+  uploadCustomCvToStorage,
+} from '../../lib/supabaseRepo';
 import type { Modality, ProgramType, StudentProfile } from '../../types/domain';
 
 const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
@@ -74,27 +79,30 @@ export function StudentProfilePage() {
 
   const handleUploadCustomCv = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      setUploadError('El archivo supera el límite de 10 MB.');
+    const validation = validateCvFile(file);
+    if (!validation.valid) {
+      setUploadError(validation.error);
       return;
     }
     setUploadError(null);
 
-    // Try uploading to Supabase Storage first if configured
-    const remoteUrl = await uploadCustomCvToStorage(draft.id, file);
-    if (remoteUrl) {
+    const previousRef = draft.customCvDataUrl;
+    // Try uploading to private Supabase Storage first if configured
+    const remoteRef = await uploadCustomCvToStorage(draft.id, file);
+    if (remoteRef) {
+      if (previousRef) void deleteCustomCvFromStorage(previousRef);
       const updated: StudentProfile = {
         ...draft,
         cvFilename: file.name,
         customCvFilename: file.name,
-        customCvDataUrl: remoteUrl,
+        customCvDataUrl: remoteRef,
       };
       setDraft(updated);
       updateStudentProfile(updated);
       return;
     }
 
-    // Fallback to localStorage / session URL when running offline/local
+    // Fallback to localStorage / session URL only when running offline/local
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = typeof reader.result === 'string' ? reader.result : undefined;
@@ -112,6 +120,9 @@ export function StudentProfilePage() {
   };
 
   const handleRemoveCustomCv = () => {
+    if (draft.customCvDataUrl) {
+      void deleteCustomCvFromStorage(draft.customCvDataUrl);
+    }
     const updated: StudentProfile = {
       ...draft,
       customCvFilename: undefined,
@@ -377,14 +388,19 @@ export function StudentProfilePage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 {draft.customCvDataUrl && (
-                  <a
-                    href={draft.customCvDataUrl}
-                    download={draft.customCvFilename}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:border-gold transition-colors duration-200"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void openCustomCvSecurely(
+                        draft.customCvDataUrl,
+                        draft.customCvFilename || 'CV.pdf'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5 text-gold" />
                     Ver / Descargar
-                  </a>
+                  </button>
                 )}
                 <label className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-1.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer">
                   <Upload className="h-3.5 w-3.5" />

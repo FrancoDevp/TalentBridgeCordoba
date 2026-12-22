@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from './i18n/I18nContext';
 import { ThemeProvider } from './theme/ThemeContext';
+import { AuthProvider } from './store/AuthContext';
 import { AppProvider } from './store/AppContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
 import { DemoEntryPage } from './pages/DemoEntryPage';
 import { StudentOnboardingPage } from './pages/student/StudentOnboardingPage';
@@ -21,37 +23,147 @@ export default function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <AppProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/ingresar" element={<DemoEntryPage />} />
-              <Route path="/onboarding" element={<StudentOnboardingPage />} />
+        <AuthProvider>
+          <AppProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/ingresar" element={<DemoEntryPage />} />
+                <Route
+                  path="/onboarding"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={['student', 'admin']}
+                      unauthenticatedRedirect="/ingresar?mode=signup"
+                    >
+                      <StudentOnboardingPage />
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Student Portal */}
-              <Route path="/estudiante" element={<StudentOpportunitiesPage />} />
-              <Route path="/estudiante/postulaciones" element={<StudentApplicationsPage />} />
-              <Route path="/estudiante/avisos" element={<NotificationsPage role="student" />} />
-              <Route path="/estudiante/perfil" element={<StudentProfilePage />} />
+                {/* Student Portal */}
+                <Route
+                  path="/estudiante"
+                  element={
+                    <ProtectedRoute allowedRoles={['student']} requireLinkedStudent>
+                      <StudentOpportunitiesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/estudiante/postulaciones"
+                  element={
+                    <ProtectedRoute allowedRoles={['student']} requireLinkedStudent>
+                      <StudentApplicationsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/estudiante/avisos"
+                  element={
+                    <ProtectedRoute allowedRoles={['student']} requireLinkedStudent>
+                      <NotificationsPage role="student" />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/estudiante/perfil"
+                  element={
+                    <ProtectedRoute allowedRoles={['student']} requireLinkedStudent>
+                      <StudentProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Company Portal */}
-              <Route path="/empresa" element={<Navigate to="/empresa/candidatos" replace />} />
-              <Route path="/empresa/candidatos" element={<CompanyCandidatesPage />} />
-              <Route path="/empresa/vacantes" element={<CompanyVacanciesPage />} />
-              <Route path="/empresa/vacantes/nueva" element={<CompanyNewVacancyPage />} />
-              <Route path="/empresa/avisos" element={<NotificationsPage role="company" />} />
+                {/* Company Portal */}
+                <Route
+                  path="/empresa"
+                  element={
+                    <ProtectedRoute allowedRoles={['company']}>
+                      <Navigate to="/empresa/candidatos" replace />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/empresa/candidatos"
+                  element={
+                    <ProtectedRoute allowedRoles={['company']}>
+                      <CompanyCandidatesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/empresa/vacantes"
+                  element={
+                    <ProtectedRoute allowedRoles={['company']}>
+                      <CompanyVacanciesPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/empresa/vacantes/nueva"
+                  element={
+                    <ProtectedRoute allowedRoles={['company']}>
+                      <CompanyNewVacancyPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/empresa/avisos"
+                  element={
+                    <ProtectedRoute allowedRoles={['company']}>
+                      <NotificationsPage role="company" />
+                    </ProtectedRoute>
+                  }
+                />
 
-              {/* Coordinator / Admin Portal (Lisandro) */}
-              <Route path="/admin" element={<AdminInboxPage />} />
-              <Route path="/admin/directorio" element={<AdminDirectoryPage />} />
-              <Route path="/admin/alertas" element={<AdminAlertsPage />} />
-              <Route path="/admin/indicadores" element={<AdminIndicatorsPage />} />
-              <Route path="/admin/avisos" element={<NotificationsPage role="admin" />} />
+                {/* Coordinator / Admin Portal (Lisandro) */}
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminInboxPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/directorio"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminDirectoryPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/alertas"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminAlertsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/indicadores"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <AdminIndicatorsPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin/avisos"
+                  element={
+                    <ProtectedRoute allowedRoles={['admin']}>
+                      <NotificationsPage role="admin" />
+                    </ProtectedRoute>
+                  }
+                />
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </AppProvider>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </AppProvider>
+        </AuthProvider>
       </I18nProvider>
     </ThemeProvider>
   );

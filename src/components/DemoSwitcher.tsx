@@ -10,11 +10,13 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
+import { useAuth } from '../store/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { UserRole } from '../types/domain';
 
 export function DemoSwitcher() {
   const [open, setOpen] = useState(false);
+  const { authEnabled } = useAuth();
   const {
     state,
     supabaseConnected,
@@ -29,6 +31,9 @@ export function DemoSwitcher() {
   } = useApp();
   const { t } = useI18n();
   const navigate = useNavigate();
+
+  // Never render the free role-switcher when real Supabase Auth is active
+  if (authEnabled) return null;
 
   const goRole = (role: UserRole) => {
     setActiveRole(role);
