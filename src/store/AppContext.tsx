@@ -14,6 +14,8 @@ import { normalizeSkillSlug } from '../lib/matching';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
   fetchAllFromSupabase,
+  markAllNotificationsReadInDb,
+  markNotificationReadInDb,
   upsertApplication,
   upsertCompanies,
   upsertNotifications,
@@ -786,19 +788,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return count;
   };
 
-  const markNotificationRead = (id: string) =>
+  const markNotificationRead = (id: string) => {
+    void markNotificationReadInDb(id);
     setState((prev) => ({
       ...prev,
       notifications: prev.notifications.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
     }));
+  };
 
-  const markAllNotificationsRead = (role: UserRole) =>
+  const markAllNotificationsRead = (role: UserRole) => {
+    void markAllNotificationsReadInDb(role);
     setState((prev) => ({
       ...prev,
       notifications: prev.notifications.map((n) =>
         n.targetRole === role ? { ...n, isRead: true } : n
       ),
     }));
+  };
 
   return (
     <AppContext.Provider

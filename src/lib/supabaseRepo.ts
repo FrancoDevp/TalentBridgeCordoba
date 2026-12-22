@@ -283,9 +283,29 @@ export async function upsertApplication(application: Application) {
 
 export async function upsertNotifications(notifications: AppNotification[]) {
   if (!supabase || notifications.length === 0) return;
-  await supabase.from('notifications').upsert(notifications.map(mapNotificationToDb), {
-    onConflict: 'id',
-  });
+  const { error } = await supabase
+    .from('notifications')
+    .upsert(notifications.map(mapNotificationToDb), { onConflict: 'id' });
+  if (error) console.warn('[Supabase] Error al guardar notificaciones:', error.message);
+}
+
+export async function markNotificationReadInDb(id: string) {
+  if (!supabase) return;
+  const { error } = await supabase
+    .from('notifications')
+    .update({ is_read: true })
+    .eq('id', id);
+  if (error) console.warn('[Supabase] Error al marcar notificación como leída:', error.message);
+}
+
+export async function markAllNotificationsReadInDb(role: AppNotification['targetRole']) {
+  if (!supabase) return;
+  const { error } = await supabase
+    .from('notifications')
+    .update({ is_read: true })
+    .eq('target_role', role)
+    .eq('is_read', false);
+  if (error) console.warn('[Supabase] Error al marcar notificaciones como leídas:', error.message);
 }
 
 export async function upsertSkill(slug: string, displayName: string, category = 'Personalizada') {
