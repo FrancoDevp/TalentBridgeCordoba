@@ -31,7 +31,7 @@ export const translations = {
       chipCompanies: '9 Clústeres Productivos',
       chipCountries: 'Talento de +35 Países',
       chipMatch: 'Matching Explicable 1–10',
-      chipHub: 'Hub Académico · La Docta',
+      chipHub: 'La Docta',
       focusLabel: 'NUESTRO ENFOQUE',
       focusTitle: 'Conectamos la excelencia académica internacional con la matriz productiva de Córdoba.',
       stat1Val: '+500',
