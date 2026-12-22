@@ -1,18 +1,62 @@
 import { useSearchParams } from 'react-router-dom';
-import { Building2, Calendar, ExternalLink, MessageSquareText } from 'lucide-react';
+import { Building2, Calendar, Check, ExternalLink, MessageSquareText } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { MatchBadge, StatusBadge } from '../../components/Badges';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
+import type { ApplicationStatus } from '../../types/domain';
+
+function getFlowStepIndex(status: ApplicationStatus): number {
+  // 1 = Postulación enviada, 2 = Validación Lisandro, 3 = Veredicto Empresa, 4 = Devolución / Entrevista
+  switch (status) {
+    case 'en_validacion':
+    case 'ajuste_solicitado':
+    case 'rechazada_coord':
+      return 2;
+    case 'enviada_empresa':
+    case 'micro_prueba_solicitada':
+      return 3;
+    case 'interes_empresa':
+    case 'descartada_empresa':
+    case 'entrevista_agendada':
+    case 'vinculada':
+    case 'feedback_enviado':
+      return 4;
+    default:
+      return 1;
+  }
+}
 
 export function StudentApplicationsPage() {
   const { state, activeStudent } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [params] = useSearchParams();
   const highlightedAppId = params.get('app');
 
   const myApps = state.applications.filter((a) => a.studentId === activeStudent.id);
+
+  const flowSteps =
+    locale === 'en'
+      ? [
+          'Applied',
+          'Validated by Coordination',
+          'Company verdict',
+          'Feedback / Interview',
+        ]
+      : locale === 'pt'
+      ? [
+          'Candidatura',
+          'Validação Coordenação',
+          'Veredito da empresa',
+          'Retorno / Entrevista',
+        ]
+      : [
+          'Postulación',
+          'Validación Lisandro',
+          'Veredicto empresa',
+          'Devolución / Entrevista',
+        ];
 
   return (
     <PortalLayout role="student">
@@ -21,7 +65,7 @@ export function StudentApplicationsPage() {
           <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
             {t.student.appsTitle}
           </h1>
-          <p className="text-sm text-text-muted max-w-[60ch]">{t.student.appsSubtitle}</p>
+          <p className="text-sm text-text-muted max-w-[64ch]">{t.student.appsSubtitle}</p>
         </div>
 
         {myApps.length === 0 ? (
@@ -33,6 +77,11 @@ export function StudentApplicationsPage() {
               const company = state.companies.find((c) => c.id === vacancy?.companyId);
               const match = vacancy ? calculateMatch(activeStudent, vacancy) : null;
               const isHighlighted = highlightedAppId === app.id;
+              const currentStep = getFlowStepIndex(app.status);
+              const isClosed =
+                app.status === 'vinculada' ||
+                app.status === 'feedback_enviado' ||
+                app.status === 'entrevista_agendada';
 
               const visibleFeedback =
                 app.coordinatorFeedbackText ||
@@ -43,7 +92,7 @@ export function StudentApplicationsPage() {
               return (
                 <article
                   key={app.id}
-                  className={`p-6 space-y-4 transition-colors duration-200 ${
+                  className={`p-6 space-y-5 transition-colors duration-200 ${
                     isHighlighted ? 'bg-gold-soft/45' : ''
                   }`}
                 >
@@ -65,6 +114,36 @@ export function StudentApplicationsPage() {
                       {match && <MatchBadge score={match.score} label={match.label} />}
                       <StatusBadge status={app.status} />
                     </div>
+                  </div>
+
+                  {/* Clean 4-step workflow tracker clarifying Lisandro's validation role */}
+                  <div className="grid grid-cols-2 gap-3 border-t border-border pt-4 sm:grid-cols-4">
+                    {flowSteps.map((stepLabel, index) => {
+                      const stepNum = index + 1;
+                      const done = stepNum < currentStep || (stepNum === 4 && isClosed);
+                      const active = stepNum === currentStep && !done;
+                      return (
+                        <div key={stepLabel} className="space-y-1.5">
+                          <div
+                            className={`h-1 w-full rounded-full ${
+                              done ? 'bg-success' : active ? 'bg-gold' : 'bg-border'
+                            }`}
+                          />
+                          <p
+                            className={`flex items-center gap-1 text-xs ${
+                              done
+                                ? 'text-success font-medium'
+                                : active
+                                ? 'text-text font-medium'
+                                : 'text-text-muted'
+                            }`}
+                          >
+                            {done && <Check className="h-3 w-3 shrink-0" />}
+                            <span className="truncate">{stepLabel}</span>
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Scheduled interview strip */}

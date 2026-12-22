@@ -35,7 +35,7 @@ interface PersistedState {
   simulatedDaysOffset: number;
 }
 
-const STORAGE_KEY = 'talent_bridge_state_v1';
+const STORAGE_KEY = 'talent_bridge_state_v2';
 
 function buildInitialState(): PersistedState {
   return {
