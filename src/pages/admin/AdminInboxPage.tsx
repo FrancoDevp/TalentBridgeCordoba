@@ -181,7 +181,7 @@ export function AdminInboxPage() {
             {pendingValidations.length === 0 ? (
               <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
             ) : (
-              <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+              <div className="space-y-5">
                 {pendingValidations.map((app) => {
                   const student = state.students.find((s) => s.id === app.studentId);
                   const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
@@ -191,7 +191,10 @@ export function AdminInboxPage() {
                   const uni = universities.find((u) => u.id === student.universityId);
 
                   return (
-                    <article key={app.id} className="p-6 space-y-4">
+                    <article
+                      key={app.id}
+                      className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-4 hover:border-gold-border transition-colors duration-200"
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
                           <p className="text-xs font-medium text-gold">
@@ -263,7 +266,7 @@ export function AdminInboxPage() {
             {companyReplies.length === 0 ? (
               <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
             ) : (
-              <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+              <div className="space-y-5">
                 {companyReplies.map((app) => {
                   const student = state.students.find((s) => s.id === app.studentId);
                   const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
@@ -271,7 +274,10 @@ export function AdminInboxPage() {
                   if (!student || !vacancy) return null;
 
                   return (
-                    <article key={app.id} className="p-6 space-y-4">
+                    <article
+                      key={app.id}
+                      className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-4 hover:border-gold-border transition-colors duration-200"
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1">
                           <p className="text-xs font-medium text-gold">

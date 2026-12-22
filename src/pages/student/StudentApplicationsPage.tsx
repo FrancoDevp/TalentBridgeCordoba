@@ -72,7 +72,7 @@ export function StudentApplicationsPage() {
         {myApps.length === 0 ? (
           <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
         ) : (
-          <div className="divide-y divide-border border-y border-border bg-surface rounded-xl">
+          <div className="space-y-6">
             {myApps.map((app) => {
               const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
               const company = state.companies.find((c) => c.id === vacancy?.companyId);
@@ -93,17 +93,19 @@ export function StudentApplicationsPage() {
               return (
                 <article
                   key={app.id}
-                  className={`p-6 space-y-5 transition-colors duration-200 ${
-                    isHighlighted ? 'bg-gold-soft/45' : ''
+                  className={`rounded-2xl border bg-surface p-6 sm:p-7 shadow-xs space-y-6 transition-colors duration-200 ${
+                    isHighlighted
+                      ? 'border-gold ring-2 ring-gold/20'
+                      : 'border-border hover:border-gold-border'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="space-y-1">
-                      <h2 className="font-academic text-lg font-medium text-text">
+                    <div className="space-y-1.5">
+                      <h2 className="font-academic text-xl font-medium text-text">
                         {vacancy?.title ?? 'Vacante'}
                       </h2>
                       <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-                        <Building2 className="h-3.5 w-3.5" />
+                        <Building2 className="h-3.5 w-3.5 text-gold" />
                         <span className="font-medium text-text">{company?.name}</span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums-clean">
@@ -118,15 +120,15 @@ export function StudentApplicationsPage() {
                   </div>
 
                   {/* Clean 4-step workflow tracker clarifying Lisandro's validation role */}
-                  <div className="grid grid-cols-2 gap-3 border-t border-border pt-4 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-4 pt-1 sm:grid-cols-4">
                     {flowSteps.map((stepLabel, index) => {
                       const stepNum = index + 1;
                       const done = stepNum < currentStep || (stepNum === 4 && isClosed);
                       const active = stepNum === currentStep && !done;
                       return (
-                        <div key={stepLabel} className="space-y-1.5">
+                        <div key={stepLabel} className="space-y-2">
                           <div
-                            className={`h-1 w-full rounded-full ${
+                            className={`h-1.5 w-full rounded-full ${
                               done ? 'bg-success' : active ? 'bg-gold' : 'bg-border'
                             }`}
                           />
@@ -199,7 +201,7 @@ export function StudentApplicationsPage() {
                   )}
                   {/* Direct email link to Lisandro to request cancellation (all students, non-closed apps) */}
                   {app.status !== 'feedback_enviado' && app.status !== 'rechazada_coord' && (
-                    <div className="border-t border-border pt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="border-t border-border/70 pt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="text-text-muted">{t.student.cancelMatchPrompt}</span>
                       <a
                         href={buildCancelMatchMailto({
