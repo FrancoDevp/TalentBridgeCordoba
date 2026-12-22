@@ -4,9 +4,9 @@ export const translations = {
   es: {
     brand: {
       name: 'Talent Bridge',
-      subtitle: 'PLATAFORMA ACADÉMICA · CÓRDOBA CAPITAL',
+      subtitle: 'PLATAFORMA ACADÉMICA · CIUDAD DE CÓRDOBA',
       tagline: 'Construyendo el puente entre el talento global y las empresas de Córdoba.',
-      footer: 'Talent Bridge © 2026 — Plataforma de Vinculación Académica y Productiva · Córdoba Capital, Argentina',
+      footer: 'Talent Bridge © 2026 — Plataforma de Vinculación Académica y Productiva · Ciudad de Córdoba, Argentina',
     },
     nav: {
       home: 'Inicio',
@@ -308,6 +308,8 @@ export const translations = {
       all: 'Todos',
       save: 'Guardar',
       close: 'Cerrar',
+      back: 'Volver',
+      cancel: 'Cancelar',
       view: 'Ver',
       markAllRead: 'Marcar todo leído',
       noItems: 'No hay elementos en esta sección.',
@@ -325,9 +327,9 @@ export const translations = {
   en: {
     brand: {
       name: 'Talent Bridge',
-      subtitle: 'ACADEMIC PLATFORM · CÓRDOBA CAPITAL',
+      subtitle: 'ACADEMIC PLATFORM · CITY OF CÓRDOBA',
       tagline: 'Building the bridge between global talent and Córdoba companies.',
-      footer: 'Talent Bridge © 2026 — Academic & Productive Talent Platform · Córdoba Capital, Argentina',
+      footer: 'Talent Bridge © 2026 — Academic & Productive Talent Platform · City of Córdoba, Argentina',
     },
     nav: {
       home: 'Home',
@@ -631,6 +633,8 @@ export const translations = {
       all: 'All',
       save: 'Save',
       close: 'Close',
+      back: 'Back',
+      cancel: 'Cancel',
       view: 'View',
       markAllRead: 'Mark all read',
       noItems: 'No items in this section.',
@@ -648,9 +652,9 @@ export const translations = {
   pt: {
     brand: {
       name: 'Talent Bridge',
-      subtitle: 'PLATAFORMA ACADÊMICA · CÓRDOBA CAPITAL',
+      subtitle: 'PLATAFORMA ACADÊMICA · CIDADE DE CÓRDOBA',
       tagline: 'Construindo a ponte entre o talento global e as empresas de Córdoba.',
-      footer: 'Talent Bridge © 2026 — Plataforma de Vinculação Acadêmica e Produtiva · Córdoba Capital, Argentina',
+      footer: 'Talent Bridge © 2026 — Plataforma de Vinculação Acadêmica e Produtiva · Cidade de Córdoba, Argentina',
     },
     nav: {
       home: 'Início',
@@ -954,6 +958,8 @@ export const translations = {
       all: 'Todos',
       save: 'Salvar',
       close: 'Fechar',
+      back: 'Voltar',
+      cancel: 'Cancelar',
       view: 'Ver',
       markAllRead: 'Marcar tudo lido',
       noItems: 'Não há itens nesta seção.',

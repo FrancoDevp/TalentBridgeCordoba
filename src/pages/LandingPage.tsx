@@ -274,10 +274,10 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 via-65% to-black/60"
         />
 
-        {/* Silky bottom dissolve from dark hero directly into the page background (bg-bg) of Ecosistema */}
+        {/* Subtle dark settle at the bottom edge of the hero video */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-26 bg-gradient-to-b from-transparent via-bg/55 to-bg"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-b from-transparent via-black/15 to-[#080E18]"
         />
 
         <div className="relative z-20 mx-auto w-full max-w-[1600px] px-4 pt-10 pb-24 sm:px-8 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">
@@ -310,10 +310,16 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* Inverted downward black fade transitioning from dark Hero into Ecosistema */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none h-24 sm:h-28 w-full bg-gradient-to-b from-[#080E18] via-[#080E18]/45 via-45% to-transparent dark:from-[#080E18] dark:via-[#0B1422]/60 dark:to-transparent"
+      />
+
       {/* SECTION 1: Soluciones — Editorial header with architectural arch visual on the right + 3-actor hairline row */}
       <section
         id="soluciones"
-        className="scroll-mt-20 mx-auto w-full max-w-[1600px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12 xl:px-16"
+        className="scroll-mt-20 mx-auto w-full max-w-[1600px] px-4 pt-6 pb-14 sm:px-8 sm:pt-10 sm:pb-20 lg:px-12 xl:px-16"
       >
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6 max-w-[56ch]">

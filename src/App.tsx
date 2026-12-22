@@ -4,6 +4,7 @@ import { ThemeProvider } from './theme/ThemeContext';
 import { AuthProvider } from './store/AuthContext';
 import { AppProvider } from './store/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { PageTransitionLoader } from './components/PageTransitionLoader';
 import { LandingPage } from './pages/LandingPage';
 import { DemoEntryPage } from './pages/DemoEntryPage';
 import { StudentOnboardingPage } from './pages/student/StudentOnboardingPage';
@@ -26,6 +27,7 @@ export default function App() {
         <AuthProvider>
           <AppProvider>
             <BrowserRouter>
+              <PageTransitionLoader />
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/ingresar" element={<DemoEntryPage />} />

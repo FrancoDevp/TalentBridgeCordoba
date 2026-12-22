@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Sparkles, Users, X } from 'lucide-react';
+import { ArrowLeft, Plus, Search, Sparkles, Users, X } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -125,14 +125,28 @@ export function CompanyNewVacancyPage() {
     navigate(`/empresa/candidatos?vacancy=${created.id}`);
   };
 
+  const handleCancel = () => {
+    navigate('/empresa/vacantes');
+  };
+
   return (
     <PortalLayout role="company">
       <div className="space-y-6">
-        <div>
-          <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
-            {t.company.newVacTitle}
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">{t.company.newVacSubtitle}</p>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-gold" />
+            <span>{t.common.back} · {t.companyNav.vacancies}</span>
+          </button>
+          <div>
+            <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+              {t.company.newVacTitle}
+            </h1>
+            <p className="mt-1 text-sm text-text-muted">{t.company.newVacSubtitle}</p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
@@ -449,14 +463,23 @@ export function CompanyNewVacancyPage() {
               </div>
             )}
 
-            <button
-              type="button"
-              disabled={!canPublish}
-              onClick={handlePublish}
-              className="w-full rounded-lg bg-navy py-3 text-sm font-semibold text-navy-fg hover:bg-navy-hover disabled:opacity-40 cursor-pointer"
-            >
-              {t.company.publishVacancy}
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={!canPublish}
+                onClick={handlePublish}
+                className="w-full rounded-lg bg-navy py-3 text-sm font-semibold text-navy-fg hover:bg-navy-hover disabled:opacity-40 cursor-pointer"
+              >
+                {t.company.publishVacancy}
+              </button>
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="w-full rounded-lg border border-border-strong bg-surface-subtle py-2.5 text-xs font-semibold text-text hover:border-danger/50 hover:bg-danger-soft hover:text-danger transition-colors cursor-pointer"
+              >
+                {t.common.cancel}
+              </button>
+            </div>
 
             {!canPublish && (
               <p className="text-[11px] leading-snug text-text-muted">
