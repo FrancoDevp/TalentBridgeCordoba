@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fira Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Fira Sans", system-ui, -apple-system, sans-serif;
+
+  --color-bg: var(--tb-bg);
+  --color-bg-band: var(--tb-bg-band);
+  --color-surface: var(--tb-surface);
+  --color-surface-subtle: var(--tb-surface-subtle);
+  --color-border: var(--tb-border);
+  --color-border-strong: var(--tb-border-strong);
+  --color-text: var(--tb-text);
+  --color-text-muted: var(--tb-text-muted);
+  --color-navy: var(--tb-navy);
+  --color-navy-hover: var(--tb-navy-hover);
+  --color-navy-fg: var(--tb-navy-fg);
+  --color-gold: var(--tb-gold);
+  --color-gold-soft: var(--tb-gold-soft);
+  --color-gold-border: var(--tb-gold-border);
+  --color-success: var(--tb-success);
+  --color-success-soft: var(--tb-success-soft);
+  --color-warn: var(--tb-warn);
+  --color-warn-soft: var(--tb-warn-soft);
+  --color-danger: var(--tb-danger);
+  --color-danger-soft: var(--tb-danger-soft);
+}
+
+:root {
+  --tb-bg: #FAF8F3;
+  --tb-bg-band: #F3EDE0;
+  --tb-surface: #FFFFFF;
+  --tb-surface-subtle: #F7F4EC;
+  --tb-border: #E6DFD0;
+  --tb-border-strong: #D4C8B0;
+  --tb-text: #132540;
+  --tb-text-muted: #566376;
+  --tb-navy: #142B4D;
+  --tb-navy-hover: #0E203B;
+  --tb-navy-fg: #FAF8F3;
+  --tb-gold: #B08236;
+  --tb-gold-soft: #F7EFE0;
+  --tb-gold-border: #DFC797;
+  --tb-success: #1F6F50;
+  --tb-success-soft: #E8F5EF;
+  --tb-warn: #9A631A;
+  --tb-warn-soft: #FDF3E2;
+  --tb-danger: #A63434;
+  --tb-danger-soft: #FCECEC;
+  color-scheme: light;
+}
+
+.dark {
+  --tb-bg: #0B1422;
+  --tb-bg-band: #101C2F;
+  --tb-surface: #132138;
+  --tb-surface-subtle: #192A45;
+  --tb-border: #243654;
+  --tb-border-strong: #354B70;
+  --tb-text: #F4EFE4;
+  --tb-text-muted: #A9B6C9;
+  --tb-navy: #D3A656;
+  --tb-navy-hover: #E0B66B;
+  --tb-navy-fg: #0D1829;
+  --tb-gold: #D7AD61;
+  --tb-gold-soft: #26221A;
+  --tb-gold-border: #6E5629;
+  --tb-success: #52C493;
+  --tb-success-soft: #122E25;
+  --tb-warn: #E8B15A;
+  --tb-warn-soft: #2E2312;
+  --tb-danger: #F07B7B;
+  --tb-danger-soft: #31171B;
+  color-scheme: dark;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  background-color: var(--tb-bg);
+  color: var(--tb-text);
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--tb-bg);
+  color: var(--tb-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-academic {
+  font-family: "Fira Sans", system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* Range slider styling (1-10 scale) */
+input[type="range"].tb-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--tb-border);
+  outline: none;
+}
+
+input[type="range"].tb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--tb-navy);
+  border: 2px solid var(--tb-gold);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(19, 37, 64, 0.25);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].tb-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+input[type="range"].tb-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--tb-navy);
+  border: 2px solid var(--tb-gold);
+  cursor: pointer;
+}
