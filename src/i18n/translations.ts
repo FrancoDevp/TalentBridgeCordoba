@@ -22,7 +22,6 @@ export const translations = {
       workflowV2: 'V2 · Directo',
     },
     landing: {
-      eyebrow: 'PUENTE GLOBAL · CÓRDOBA AL MUNDO · TALENT BRIDGE',
       heroTitle: 'Construyendo el puente entre el talento global y las empresas de Córdoba.',
       heroDesc:
         'La plataforma institucional que vincula a estudiantes internacionales y nómades digitales con vacantes y proyectos en los clústeres productivos de Córdoba Capital, con matching explicable y trazabilidad completa.',

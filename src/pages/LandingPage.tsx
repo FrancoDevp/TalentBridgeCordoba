@@ -146,10 +146,6 @@ export function LandingPage() {
           {/* Left editorial column */}
           <div className="lg:col-span-6 space-y-6">
             {/* Clean title line with Córdoba & Global flags (no star, >= 13px) */}
-            <div className="flex flex-wrap items-center gap-3 text-[13px] font-medium tracking-[0.04em] text-gold">
-              <span>{t.landing.eyebrow}</span>
-              <CordobaGlobalFlags />
-            </div>
 
             <h1 className="font-academic text-4xl font-normal leading-[1.06] tracking-[-0.03em] text-text sm:text-5xl xl:text-[3.75rem]">
               {t.landing.heroTitle}
