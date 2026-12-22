@@ -249,6 +249,13 @@ export async function fetchAllFromSupabase() {
     return null;
   }
 
+  if (notRes.error || skRes.error) {
+    console.warn('[Supabase] Aviso al cargar notificaciones o catálogo:', {
+      notifications: notRes.error?.message,
+      skills: skRes.error?.message,
+    });
+  }
+
   return {
     students: (stuRes.data ?? []).map(mapStudentFromDb),
     companies: (compRes.data ?? []).map(mapCompanyFromDb),
@@ -265,27 +272,42 @@ export async function fetchAllFromSupabase() {
 
 export async function upsertStudent(student: StudentProfile) {
   if (!supabase) return;
-  await supabase.from('students').upsert(mapStudentToDb(student), { onConflict: 'id' });
+  const { error } = await supabase
+    .from('students')
+    .upsert(mapStudentToDb(student), { onConflict: 'id' });
+  if (error) console.warn('[Supabase] Error al guardar estudiante:', error.message);
 }
 
 export async function upsertCompanies(companies: CompanyProfile[]) {
   if (!supabase || companies.length === 0) return;
-  await supabase.from('companies').upsert(companies.map(mapCompanyToDb), { onConflict: 'id' });
+  const { error } = await supabase
+    .from('companies')
+    .upsert(companies.map(mapCompanyToDb), { onConflict: 'id' });
+  if (error) console.warn('[Supabase] Error al guardar empresas:', error.message);
 }
 
 export async function upsertVacancy(vacancy: Vacancy) {
   if (!supabase) return;
-  await supabase.from('vacancies').upsert(mapVacancyToDb(vacancy), { onConflict: 'id' });
+  const { error } = await supabase
+    .from('vacancies')
+    .upsert(mapVacancyToDb(vacancy), { onConflict: 'id' });
+  if (error) console.warn('[Supabase] Error al guardar vacante:', error.message);
 }
 
 export async function upsertVacancies(vacancies: Vacancy[]) {
   if (!supabase || vacancies.length === 0) return;
-  await supabase.from('vacancies').upsert(vacancies.map(mapVacancyToDb), { onConflict: 'id' });
+  const { error } = await supabase
+    .from('vacancies')
+    .upsert(vacancies.map(mapVacancyToDb), { onConflict: 'id' });
+  if (error) console.warn('[Supabase] Error al guardar vacantes:', error.message);
 }
 
 export async function upsertApplication(application: Application) {
   if (!supabase) return;
-  await supabase.from('applications').upsert(mapApplicationToDb(application), { onConflict: 'id' });
+  const { error } = await supabase
+    .from('applications')
+    .upsert(mapApplicationToDb(application), { onConflict: 'id' });
+  if (error) console.warn('[Supabase] Error al guardar postulación:', error.message);
 }
 
 export async function upsertNotifications(notifications: AppNotification[]) {
@@ -317,9 +339,10 @@ export async function markAllNotificationsReadInDb(role: AppNotification['target
 
 export async function upsertSkill(slug: string, displayName: string, category = 'Personalizada') {
   if (!supabase) return;
-  await supabase
+  const { error } = await supabase
     .from('skills_catalog')
     .upsert({ slug, display_name: displayName, category }, { onConflict: 'slug' });
+  if (error) console.warn('[Supabase] Error al guardar habilidad:', error.message);
 }
 
 export async function uploadCustomCvToStorage(studentId: string, file: File): Promise<string | null> {

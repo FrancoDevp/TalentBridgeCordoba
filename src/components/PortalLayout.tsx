@@ -16,7 +16,7 @@ import {
 import { TalentBridgeLogo } from './TalentBridgeLogo';
 import { GlobalControls } from './GlobalControls';
 import { DemoSwitcher } from './DemoSwitcher';
-import { useApp } from '../store/AppContext';
+import { isNotificationForActor, useApp } from '../store/AppContext';
 import { useAuth } from '../store/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { UserRole } from '../types/domain';
@@ -57,13 +57,7 @@ export function PortalLayout({
   };
 
   const unreadCount = state.notifications.filter(
-    (n) =>
-      n.targetRole === role &&
-      !n.isRead &&
-      (role === 'admin' ||
-        !n.targetEntityId ||
-        (role === 'student' && n.targetEntityId === activeStudent.id) ||
-        (role === 'company' && n.targetEntityId === activeCompany.id))
+    (n) => !n.isRead && isNotificationForActor(n, role, activeStudent.id, activeCompany.id)
   ).length;
 
   const navItems: NavItem[] =

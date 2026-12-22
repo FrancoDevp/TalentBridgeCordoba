@@ -36,7 +36,7 @@ const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
 export function StudentOnboardingPage() {
   const { state, universities, addCustomSkillToCatalog, createStudentProfile, setActiveRole } =
     useApp();
-  const { authEnabled, profile, linkStudentProfile } = useAuth();
+  const { profile } = useAuth();
   const { t, locale } = useI18n();
   const navigate = useNavigate();
 
@@ -205,15 +205,13 @@ export function StudentOnboardingPage() {
   const handleFinish = async (asDraft: boolean) => {
     if (submitting) return;
     setSubmitting(true);
-    const created = createStudentProfile(buildProfilePayload(asDraft));
-    if (authEnabled && profile?.role === 'student' && !profile.studentId) {
-      // Wait briefly so students row upsert lands before linking
-      await new Promise((r) => setTimeout(r, 450));
-      await linkStudentProfile(created.id);
+    try {
+      await createStudentProfile(buildProfilePayload(asDraft));
+      setActiveRole('student');
+      navigate('/estudiante');
+    } finally {
+      setSubmitting(false);
     }
-    setActiveRole('student');
-    setSubmitting(false);
-    navigate('/estudiante');
   };
 
   const stepLabels = [
@@ -784,7 +782,7 @@ export function StudentOnboardingPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      downloadStudentCvPdf({
+                      void downloadStudentCvPdf({
                         student: { id: 'preview', ...buildProfilePayload(false) },
                         universities,
                         locale,

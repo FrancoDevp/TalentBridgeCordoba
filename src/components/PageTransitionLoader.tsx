@@ -64,7 +64,12 @@ export function PageTransitionLoader() {
       routeGroup === 'company' ||
       routeGroup === 'admin';
 
-    if (!shouldShow) return;
+    if (!shouldShow) {
+      setVisible(false);
+      setFadingOut(false);
+      setMinTimeDone(true);
+      return;
+    }
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const nextMs = prefersReduced ? 180 : DISPLAY_MS;

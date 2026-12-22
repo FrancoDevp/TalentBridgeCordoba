@@ -15,6 +15,16 @@ import type { Modality, ProgramType, StudentProfile } from '../../types/domain';
 
 const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
 
+function revokeIfBlobUrl(url?: string | null) {
+  if (url && url.startsWith('blob:')) {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 export function StudentProfilePage() {
   const {
     state,
@@ -70,7 +80,7 @@ export function StudentProfilePage() {
   };
 
   const handleDownloadCvPdf = () => {
-    downloadStudentCvPdf({
+    void downloadStudentCvPdf({
       student: draft,
       universities,
       locale,
@@ -90,6 +100,7 @@ export function StudentProfilePage() {
     // Try uploading to private Supabase Storage first if configured
     const remoteRef = await uploadCustomCvToStorage(draft.id, file);
     if (remoteRef) {
+      revokeIfBlobUrl(previousRef);
       if (previousRef) void deleteCustomCvFromStorage(previousRef);
       const updated: StudentProfile = {
         ...draft,
@@ -103,6 +114,19 @@ export function StudentProfilePage() {
     }
 
     // Fallback to localStorage / session URL only when running offline/local
+    revokeIfBlobUrl(previousRef);
+    if (file.size > 3 * 1024 * 1024) {
+      const updated: StudentProfile = {
+        ...draft,
+        cvFilename: file.name,
+        customCvFilename: file.name,
+        customCvDataUrl: URL.createObjectURL(file),
+      };
+      setDraft(updated);
+      updateStudentProfile(updated);
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = typeof reader.result === 'string' ? reader.result : undefined;
@@ -110,8 +134,7 @@ export function StudentProfilePage() {
         ...draft,
         cvFilename: file.name,
         customCvFilename: file.name,
-        customCvDataUrl:
-          file.size <= 3 * 1024 * 1024 ? dataUrl : URL.createObjectURL(file),
+        customCvDataUrl: dataUrl,
       };
       setDraft(updated);
       updateStudentProfile(updated);
@@ -121,6 +144,7 @@ export function StudentProfilePage() {
 
   const handleRemoveCustomCv = () => {
     if (draft.customCvDataUrl) {
+      revokeIfBlobUrl(draft.customCvDataUrl);
       void deleteCustomCvFromStorage(draft.customCvDataUrl);
     }
     const updated: StudentProfile = {

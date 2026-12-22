@@ -114,7 +114,7 @@ export function CandidateSheetDrawer({
               )}
               <button
                 type="button"
-                onClick={() => downloadStudentCvPdf({ student, universities, locale })}
+                onClick={() => void downloadStudentCvPdf({ student, universities, locale })}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
                   student.customCvDataUrl
                     ? 'border border-gold-border bg-surface text-text hover:border-gold'

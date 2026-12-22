@@ -30,8 +30,9 @@ export function TalentBridgeLogo({
         }`}
       >
         <img
-          src="/talent-bridge-emblem.png"
+          src="/talent-bridge-emblem.webp"
           alt={t.brand.name}
+          decoding="async"
           className="h-full w-full object-contain drop-shadow-[0_1px_2px_rgba(11,20,34,0.16)] dark:drop-shadow-[0_1px_6px_rgba(215,173,97,0.25)]"
         />
       </div>

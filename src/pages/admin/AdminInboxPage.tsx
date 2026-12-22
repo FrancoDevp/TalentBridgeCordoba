@@ -18,6 +18,7 @@ import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
 import { downloadStudentCvPdf } from '../../lib/cvPdfGenerator';
+import { sanitizeSafeUrl } from '../../lib/security';
 import { openCustomCvSecurely } from '../../lib/supabaseRepo';
 
 export function AdminInboxPage() {
@@ -247,7 +248,7 @@ export function AdminInboxPage() {
                             <button
                               type="button"
                               onClick={() =>
-                                downloadStudentCvPdf({ student, universities, locale })
+                                void downloadStudentCvPdf({ student, universities, locale })
                               }
                               className="inline-flex items-center gap-1 font-medium text-text underline decoration-gold-border underline-offset-2 hover:text-gold cursor-pointer"
                             >
@@ -690,16 +691,23 @@ export function AdminInboxPage() {
               </button>
               <button
                 type="button"
+                disabled={
+                  !interviewAt ||
+                  Number.isNaN(new Date(interviewAt).getTime()) ||
+                  (Boolean(interviewLink.trim()) && !sanitizeSafeUrl(interviewLink))
+                }
                 onClick={() => {
+                  const parsed = new Date(interviewAt);
+                  if (Number.isNaN(parsed.getTime())) return;
                   scheduleInterviewByCoord({
                     applicationId: interviewModalAppId,
-                    interviewAt: new Date(interviewAt).toISOString(),
+                    interviewAt: parsed.toISOString(),
                     interviewLink,
                     note: interviewNote,
                   });
                   setInterviewModalAppId(null);
                 }}
-                className="rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg cursor-pointer"
+                className="rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg disabled:opacity-40 cursor-pointer"
               >
                 Confirmar y notificar
               </button>
