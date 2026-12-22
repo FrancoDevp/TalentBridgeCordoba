@@ -102,6 +102,69 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes tbPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tbRingPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes tbCheckDraw {
+  0% {
+    stroke-dashoffset: 38;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tbProgressDrain {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.tb-animate-pop {
+  animation: tbPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tb-animate-ring {
+  animation: tbRingPulse 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tb-animate-check {
+  stroke-dasharray: 38;
+  stroke-dashoffset: 38;
+  animation: tbCheckDraw 420ms 140ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tb-animate-drain {
+  transform-origin: left center;
+  animation: tbProgressDrain 3800ms linear forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

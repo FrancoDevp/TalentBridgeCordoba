@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  Building2,
   Calendar,
   CheckCheck,
   CheckCircle2,
@@ -52,6 +53,45 @@ export function AdminInboxPage() {
   const [fixModalAppId, setFixModalAppId] = useState<string | null>(null);
   const [fixNote, setFixNote] = useState('');
   const [inspectAppId, setInspectAppId] = useState<string | null>(null);
+
+  const [sentPopup, setSentPopup] = useState<{
+    title: string;
+    studentName?: string;
+    companyName?: string;
+    vacancyTitle?: string;
+    bulkCount?: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!sentPopup) return;
+    const timer = setTimeout(() => setSentPopup(null), 3900);
+    return () => clearTimeout(timer);
+  }, [sentPopup]);
+
+  const handleValidateSingle = (appId: string) => {
+    const app = state.applications.find((a) => a.id === appId);
+    const stu = app ? state.students.find((s) => s.id === app.studentId) : undefined;
+    const vac = app ? state.vacancies.find((v) => v.id === app.vacancyId) : undefined;
+    const comp = vac ? state.companies.find((c) => c.id === vac.companyId) : undefined;
+
+    validateApplication(appId);
+    setSentPopup({
+      title: 'Solicitud validada y enviada',
+      studentName: stu ? `${stu.firstName} ${stu.lastName}` : 'El postulante',
+      companyName: comp?.name ?? 'la empresa',
+      vacancyTitle: vac?.title ?? 'la vacante',
+    });
+  };
+
+  const handleValidateAll = () => {
+    const count = pendingValidations.length;
+    if (count === 0) return;
+    validateAllPending();
+    setSentPopup({
+      title: `${count} solicitudes validadas y enviadas`,
+      bulkCount: count,
+    });
+  };
 
   const [interviewModalAppId, setInterviewModalAppId] = useState<string | null>(null);
   const [interviewAt, setInterviewAt] = useState('2026-08-28T15:00');
@@ -165,7 +205,7 @@ export function AdminInboxPage() {
           {activeTab === 'validation' && pendingValidations.length > 1 && (
             <button
               type="button"
-              onClick={validateAllPending}
+              onClick={handleValidateAll}
               className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-surface px-4 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
             >
               <CheckCheck className="h-4 w-4 text-gold" />
@@ -278,7 +318,7 @@ export function AdminInboxPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => validateApplication(app.id)}
+                            onClick={() => handleValidateSingle(app.id)}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -452,8 +492,8 @@ export function AdminInboxPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          validateApplication(app.id);
                           setInspectAppId(null);
+                          handleValidateSingle(app.id);
                         }}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                       >
@@ -467,6 +507,97 @@ export function AdminInboxPage() {
             />
           );
         })()}
+
+      {/* Animated Confirmation Pop-up when Lisandro validates & sends to Company */}
+      {sentPopup && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+          onClick={() => setSentPopup(null)}
+        >
+          <div
+            role="status"
+            aria-live="polite"
+            onClick={(e) => e.stopPropagation()}
+            className="tb-animate-pop relative w-full max-w-md overflow-hidden rounded-2xl border border-gold-border bg-surface p-7 text-center shadow-2xl space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => setSentPopup(null)}
+              aria-label={t.common.close}
+              className="absolute right-4 top-4 rounded-md p-1 text-text-muted hover:text-text cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {/* Animated Checkmark Seal with Halo Pulse */}
+            <div className="relative mx-auto flex h-16 w-16 items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="tb-animate-ring absolute inset-0 rounded-full border-2 border-gold/70 bg-success-soft"
+              />
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-success bg-success-soft">
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8.5 16.5L13.8 21.8L24 10.8"
+                    className="tb-animate-check stroke-success"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="font-academic text-xl font-medium text-text">{sentPopup.title}</h3>
+              {sentPopup.bulkCount ? (
+                <p className="text-sm leading-relaxed text-text-muted">
+                  Las <strong className="font-medium text-text">{sentPopup.bulkCount}</strong>{' '}
+                  postulaciones fueron validadas y enviadas a sus respectivas empresas para esperar
+                  su veredicto.
+                </p>
+              ) : (
+                <p className="text-sm leading-relaxed text-text-muted">
+                  La ficha completa de{' '}
+                  <strong className="font-medium text-text">{sentPopup.studentName}</strong> ya fue
+                  enviada a{' '}
+                  <strong className="font-medium text-text">{sentPopup.companyName}</strong> para{' '}
+                  <span className="text-text">{sentPopup.vacancyTitle}</span>.
+                </p>
+              )}
+            </div>
+
+            {!sentPopup.bulkCount && (
+              <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs text-text-muted">
+                <Building2 className="h-3.5 w-3.5 text-gold shrink-0" />
+                <span>La empresa ya puede revisar el perfil completo y enviar su veredicto.</span>
+              </div>
+            )}
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setSentPopup(null)}
+                className="rounded-lg bg-navy px-6 py-2.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
+              >
+                Entendido
+              </button>
+            </div>
+
+            {/* Subtle auto-dismiss progress bar */}
+            <div className="absolute bottom-0 left-0 right-0 h-1 bg-surface-subtle">
+              <div className="tb-animate-drain h-full w-full bg-gold" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal: Request Profile Fix */}
       {fixModalAppId && (
