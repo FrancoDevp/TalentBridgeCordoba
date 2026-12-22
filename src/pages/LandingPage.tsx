@@ -158,7 +158,7 @@ export function LandingPage() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.42] contrast-[1.06] saturate-[0.95] dark:opacity-[0.46] dark:contrast-[1.04]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.42] contrast-[1.06] saturate-[0.95] dark:opacity-[0.76] dark:contrast-[1.04]"
         />
 
         {/* Balanced atmospheric veil: video reads clearly in Light & Dark while preserving sharp text contrast */}
