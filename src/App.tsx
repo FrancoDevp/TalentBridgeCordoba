@@ -2,10 +2,12 @@ import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from './i18n/I18nContext';
 import { ThemeProvider } from './theme/ThemeContext';
+import { AccessibilityProvider } from './accessibility/AccessibilityContext';
 import { AuthProvider } from './store/AuthContext';
 import { AppProvider } from './store/AppContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PageTransitionLoader } from './components/PageTransitionLoader';
+import { AccessibilityWidget, SkipToContent } from './components/AccessibilityWidget';
 import { LandingPage } from './pages/LandingPage';
 
 // Lazy-loaded portal & auth routes — reduces initial Landing JS bundle dramatically
@@ -63,11 +65,13 @@ export default function App() {
   return (
     <ThemeProvider>
       <I18nProvider>
-        <AuthProvider>
-          <AppProvider>
-            <BrowserRouter>
-              <PageTransitionLoader />
-              <Suspense fallback={null}>
+        <AccessibilityProvider>
+          <AuthProvider>
+            <AppProvider>
+              <BrowserRouter>
+                <SkipToContent />
+                <PageTransitionLoader />
+                <Suspense fallback={null}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/ingresar" element={<DemoEntryPage />} />
@@ -203,10 +207,12 @@ export default function App() {
 
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </AppProvider>
-        </AuthProvider>
+                </Suspense>
+                <AccessibilityWidget />
+              </BrowserRouter>
+            </AppProvider>
+          </AuthProvider>
+        </AccessibilityProvider>
       </I18nProvider>
     </ThemeProvider>
   );

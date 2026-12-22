@@ -216,3 +216,105 @@ input[type="range"].tb-slider::-moz-range-thumb {
   border: 2px solid var(--tb-gold);
   cursor: pointer;
 }
+
+/* === Accessibility & Inclusion (WCAG 2.1 AA / AAA Modes) === */
+:focus-visible {
+  outline: 2.5px solid var(--tb-gold);
+  outline-offset: 2px;
+}
+
+/* Responsive text scaling so 320px-420px layouts stay clean */
+html.tb-text-lg {
+  font-size: 107%;
+}
+html.tb-text-xl {
+  font-size: 114%;
+}
+@media (min-width: 640px) {
+  html.tb-text-lg {
+    font-size: 112.5%;
+  }
+  html.tb-text-xl {
+    font-size: 122%;
+  }
+}
+
+/* Comfortable reading spacing */
+html.tb-reading-space body {
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  word-spacing: 0.06em;
+}
+html.tb-reading-space p,
+html.tb-reading-space li,
+html.tb-reading-space label {
+  line-height: 1.75;
+}
+
+/* High Contrast Mode — Light (WCAG AAA) */
+html.tb-high-contrast {
+  --tb-bg: #FFFFFF;
+  --tb-bg-band: #F5F5F5;
+  --tb-surface: #FFFFFF;
+  --tb-surface-subtle: #F2F2F2;
+  --tb-border: #1A1A1A;
+  --tb-border-strong: #000000;
+  --tb-text: #000000;
+  --tb-text-muted: #1F2937;
+  --tb-navy: #0A1D3D;
+  --tb-navy-hover: #000000;
+  --tb-navy-fg: #FFFFFF;
+  --tb-gold: #7A4E00;
+  --tb-gold-soft: #FFF4D6;
+  --tb-gold-border: #7A4E00;
+  --tb-success: #0B5D38;
+  --tb-success-soft: #E3F7ED;
+  --tb-warn: #7A4500;
+  --tb-warn-soft: #FFF1D6;
+  --tb-danger: #9B1C1C;
+  --tb-danger-soft: #FDE8E8;
+}
+
+/* High Contrast Mode — Dark (WCAG AAA) */
+html.dark.tb-high-contrast {
+  --tb-bg: #000000;
+  --tb-bg-band: #080C14;
+  --tb-surface: #0A0F1A;
+  --tb-surface-subtle: #11192B;
+  --tb-border: #8FB2E3;
+  --tb-border-strong: #FFFFFF;
+  --tb-text: #FFFFFF;
+  --tb-text-muted: #E5EDF8;
+  --tb-navy: #FFD466;
+  --tb-navy-hover: #FFE499;
+  --tb-navy-fg: #000000;
+  --tb-gold: #FFD466;
+  --tb-gold-soft: #26200D;
+  --tb-gold-border: #FFD466;
+  --tb-success: #6EE7B7;
+  --tb-success-soft: #06281E;
+  --tb-warn: #FCD34D;
+  --tb-warn-soft: #2D2105;
+  --tb-danger: #FCA5A5;
+  --tb-danger-soft: #350B0B;
+}
+
+/* Colorblind-friendly pattern reinforcement for skill comparison bars */
+.tb-cb-stripe-gap {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.45) 4px,
+    rgba(255, 255, 255, 0.45) 8px
+  );
+}
+.tb-cb-stripe-missing {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 3px,
+    rgba(255, 255, 255, 0.5) 3px,
+    rgba(255, 255, 255, 0.5) 6px
+  );
+}

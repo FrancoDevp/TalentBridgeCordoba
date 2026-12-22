@@ -99,6 +99,20 @@ export function AdminInboxPage() {
   const [feedbackModalAppId, setFeedbackModalAppId] = useState<string | null>(null);
   const [feedbackDraft, setFeedbackDraft] = useState('');
 
+  useEffect(() => {
+    if (!fixModalAppId && !interviewModalAppId && !feedbackModalAppId && !sentPopup) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (fixModalAppId) setFixModalAppId(null);
+        else if (interviewModalAppId) setInterviewModalAppId(null);
+        else if (feedbackModalAppId) setFeedbackModalAppId(null);
+        else if (sentPopup) setSentPopup(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fixModalAppId, interviewModalAppId, feedbackModalAppId, sentPopup]);
+
   const openFeedbackRelay = (appId: string, defaultText: string) => {
     setFeedbackModalAppId(appId);
     setFeedbackDraft(defaultText);
@@ -592,6 +606,7 @@ export function AdminInboxPage() {
               <button
                 type="button"
                 onClick={() => setFixModalAppId(null)}
+                aria-label={t.common.close}
                 className="text-text-muted hover:text-text cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -643,6 +658,7 @@ export function AdminInboxPage() {
               <button
                 type="button"
                 onClick={() => setInterviewModalAppId(null)}
+                aria-label={t.common.close}
                 className="text-text-muted hover:text-text cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -731,6 +747,7 @@ export function AdminInboxPage() {
               <button
                 type="button"
                 onClick={() => setFeedbackModalAppId(null)}
+                aria-label={t.common.close}
                 className="text-text-muted hover:text-text cursor-pointer"
               >
                 <X className="h-4 w-4" />

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Accessibility,
   ArrowRight,
   Building2,
   Calendar,
@@ -25,6 +26,15 @@ export function StudentOpportunitiesPage() {
 
   const [filterLabel, setFilterLabel] = useState<'all' | 'strong' | 'low_gap'>('all');
   const [selected, setSelected] = useState<{ vacancy: Vacancy; match: MatchResult } | null>(null);
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelected(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected]);
 
   const ranked = useMemo(() => {
     return state.vacancies
@@ -229,6 +239,7 @@ export function StudentOpportunitiesPage() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
+                aria-label={t.common.close}
                 className="rounded-lg p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text transition-colors duration-200 cursor-pointer"
               >
                 <X className="h-5 w-5" />
@@ -282,6 +293,18 @@ export function StudentOpportunitiesPage() {
                   ))}
                 </div>
               </div>
+
+              {selected.vacancy.accessibilityNotes?.trim() && (
+                <div className="rounded-xl border border-gold-border bg-gold-soft/50 p-4 space-y-1.5">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold text-gold">
+                    <Accessibility className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t.accessibility.vacancyNotesLabel}</span>
+                  </h3>
+                  <p className="text-xs leading-relaxed text-text whitespace-pre-line">
+                    {selected.vacancy.accessibilityNotes}
+                  </p>
+                </div>
+              )}
 
               {/* Single Primary CTA + Direct Email to Lisandro to cancel match */}
               <div className="border-t border-border pt-5 space-y-4">

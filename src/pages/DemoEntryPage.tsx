@@ -93,7 +93,11 @@ export function DemoEntryPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-8 sm:py-10 lg:px-12 focus:outline-none"
+      >
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text"
