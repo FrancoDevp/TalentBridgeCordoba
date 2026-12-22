@@ -223,19 +223,25 @@ input[type="range"].tb-slider::-moz-range-thumb {
   outline-offset: 2px;
 }
 
-/* Responsive text scaling so 320px-420px layouts stay clean */
-html.tb-text-lg {
+/* Base responsive text scale (comfortable "Grande" baseline across all pages) */
+html {
   font-size: 107%;
 }
-html.tb-text-xl {
+html.tb-text-lg {
   font-size: 114%;
 }
+html.tb-text-xl {
+  font-size: 120%;
+}
 @media (min-width: 640px) {
-  html.tb-text-lg {
+  html {
     font-size: 112.5%;
   }
+  html.tb-text-lg {
+    font-size: 120%;
+  }
   html.tb-text-xl {
-    font-size: 122%;
+    font-size: 128%;
   }
 }
 

@@ -39,7 +39,7 @@ export function ProtectedRoute({
     return <Navigate to={unauthenticatedRedirect} replace />;
   }
 
-  if (!allowedRoles.includes(profile.role)) {
+  if (profile.role !== 'admin' && !allowedRoles.includes(profile.role)) {
     return <Navigate to={getHomePathForRole(profile.role, profile.studentId)} replace />;
   }
 

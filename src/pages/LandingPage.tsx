@@ -108,9 +108,9 @@ export function LandingPage() {
   };
 
   const navLinkClass = (id: LandingSectionId) =>
-    `relative py-1 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+    `relative py-1.5 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
       activeSection === id
-        ? 'text-gold font-medium after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[1.5px] after:bg-gold after:rounded-full'
+        ? 'text-gold font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-gold after:rounded-full'
         : 'text-text-muted hover:text-text'
     }`;
 
@@ -124,16 +124,16 @@ export function LandingPage() {
             : 'border-b border-border/75 bg-surface/88 backdrop-blur-md dark:bg-bg/80 dark:border-border/50'
         }`}
       >
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1600px] items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto flex h-16 sm:h-[78px] lg:h-[84px] xl:h-[92px] w-full max-w-[1920px] items-center justify-between gap-2 sm:gap-4 lg:gap-4 xl:gap-8 px-3.5 sm:px-6 lg:px-5 xl:px-10 2xl:px-14">
           <button
             type="button"
             onClick={scrollToTop}
-            className="min-w-0 text-left focus:outline-none cursor-pointer"
+            className="min-w-0 sm:shrink-0 text-left focus:outline-none cursor-pointer"
           >
-            <TalentBridgeLogo />
+            <TalentBridgeLogo landing />
           </button>
 
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-normal whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-9 2xl:gap-14 text-[13.5px] xl:text-[17px] 2xl:text-[18px] font-medium whitespace-nowrap">
             <button
               type="button"
               onClick={scrollToTop}
@@ -164,17 +164,17 @@ export function LandingPage() {
             </button>
             <Link
               to="/ingresar"
-              className="font-medium text-text hover:text-gold transition-colors duration-200"
+              className="font-semibold text-text hover:text-gold transition-colors duration-200"
             >
               {t.nav.portalAccess}
             </Link>
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <GlobalControls />
+          <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-4 shrink-0">
+            <GlobalControls size="lg" />
             <Link
               to="/ingresar"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-[13px] font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 whitespace-nowrap"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 xl:px-6 xl:py-3 text-[13px] xl:text-[17px] font-semibold text-navy-fg hover:bg-navy-hover transition-colors duration-200 whitespace-nowrap"
             >
               {t.nav.exploreDemo}
             </Link>
@@ -255,7 +255,7 @@ export function LandingPage() {
 
       {/* Hero Section — Full-viewport (100dvh) background video dimmed with dark black scrim in BOTH Light & Dark */}
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#080E18] pt-14 sm:pt-16">
+      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#080E18] pt-16 sm:pt-[78px] lg:pt-[84px] xl:pt-[92px]">
         {/* Full-bleed high-resolution background video (dimmed with black, never milky white) */}
         <video
           ref={heroVideoRef}
@@ -266,7 +266,7 @@ export function LandingPage() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.65] contrast-[1.06] dark:opacity-[0.76] dark:contrast-[1.04]"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[1] contrast-[1.06] dark:opacity-[0.76] dark:contrast-[1.04]"
         />
 
         {/* Dark black/charcoal scrim overlays — keeps video crisp and text ultra-legible in BOTH Light & Dark */}
@@ -324,7 +324,7 @@ export function LandingPage() {
       {/* SECTION 1: Soluciones — Editorial header with architectural arch visual on the right + 3-actor hairline row */}
       <section
         id="soluciones"
-        className="scroll-mt-20 mx-auto w-full max-w-[1600px] px-4 pt-6 pb-14 sm:px-8 sm:pt-10 sm:pb-20 lg:px-12 xl:px-16"
+        className="scroll-mt-20 lg:scroll-mt-28 mx-auto w-full max-w-[1600px] px-4 pt-6 pb-14 sm:px-8 sm:pt-10 sm:pb-20 lg:px-12 xl:px-16"
       >
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-6 max-w-[56ch]">
@@ -406,7 +406,7 @@ export function LandingPage() {
       </section>
 
       {/* SECTION 2: Programas — Distinct warm parchment split */}
-      <section id="programas" className="scroll-mt-20 border-y border-border bg-bg-band">
+      <section id="programas" className="scroll-mt-20 lg:scroll-mt-28 border-y border-border bg-bg-band">
         <div className="mx-auto max-w-[1600px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12 xl:px-16">
           <div className="max-w-[60ch]">
             <h2 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
@@ -492,7 +492,7 @@ export function LandingPage() {
       </section>
 
       {/* SECTION 3: Empresas, Clústeres y Escalabilidad V1 -> V2 */}
-      <section id="empresas" className="scroll-mt-20 bg-bg">
+      <section id="empresas" className="scroll-mt-20 lg:scroll-mt-28 bg-bg">
         <div className="mx-auto max-w-[1600px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12 xl:px-16 grid grid-cols-1 gap-10 lg:gap-12 lg:grid-cols-12 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">

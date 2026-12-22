@@ -16,7 +16,7 @@ import type { UserRole } from '../types/domain';
 
 export function DemoSwitcher() {
   const [open, setOpen] = useState(false);
-  const { authEnabled } = useAuth();
+  const { authEnabled, profile } = useAuth();
   const {
     state,
     supabaseConnected,
@@ -32,14 +32,15 @@ export function DemoSwitcher() {
   const { t } = useI18n();
   const navigate = useNavigate();
 
-  // Never render the free role-switcher when real Supabase Auth is active
-  if (authEnabled) return null;
+  // Only allow the role/persona switcher in offline local mode OR for authenticated Coordination (admin)
+  const isAdminInAuthMode = authEnabled && profile?.role === 'admin';
+  if (authEnabled && !isAdminInAuthMode) return null;
 
   const goRole = (role: UserRole) => {
     setActiveRole(role);
     setOpen(false);
     if (role === 'student') navigate('/estudiante');
-    if (role === 'company') navigate('/empresa');
+    if (role === 'company') navigate('/empresa/candidatos');
     if (role === 'admin') navigate('/admin');
   };
 
@@ -177,15 +178,17 @@ export function DemoSwitcher() {
                 {t.common.advance5Days}
               </button>
             </div>
-            <button
-              type="button"
-              onClick={resetDemo}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-danger hover:bg-danger-soft cursor-pointer"
-              title={t.common.resetDemo}
-            >
-              <RefreshCw className="h-3 w-3" />
-              Reset
-            </button>
+            {!isAdminInAuthMode && (
+              <button
+                type="button"
+                onClick={resetDemo}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-danger hover:bg-danger-soft cursor-pointer"
+                title={t.common.resetDemo}
+              >
+                <RefreshCw className="h-3 w-3" />
+                Reset
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -196,7 +199,7 @@ export function DemoSwitcher() {
         className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-navy px-4 py-2.5 text-xs font-semibold text-navy-fg shadow-lg hover:bg-navy-hover transition-all cursor-pointer"
       >
         <SlidersHorizontal className="h-3.5 w-3.5" />
-        <span>{t.nav.demoMode}</span>
+        <span>{isAdminInAuthMode ? 'Vista Admin' : t.nav.demoMode}</span>
       </button>
     </div>
   );
