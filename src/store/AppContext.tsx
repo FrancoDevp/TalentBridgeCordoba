@@ -142,6 +142,7 @@ function loadState(): PersistedState {
 interface AppContextValue {
   state: PersistedState;
   supabaseConnected: boolean;
+  isHydrating: boolean;
   clusters: typeof CLUSTERS;
   universities: typeof UNIVERSITIES;
   currentNow: Date;
@@ -192,6 +193,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const { authEnabled, session, profile, linkStudentProfile } = useAuth();
   const [state, setState] = useState<PersistedState>(() => loadState());
   const [supabaseConnected, setSupabaseConnected] = useState(false);
+  const [isHydrating, setIsHydrating] = useState(false);
 
   // Hydrate RLS-scoped live data from Supabase whenever authenticated user changes
   useEffect(() => {
@@ -199,6 +201,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     if (!session || !profile) {
       setSupabaseConnected(false);
+      setIsHydrating(false);
       setState(buildEmptySecureState());
       try {
         localStorage.removeItem(STORAGE_KEY);
@@ -209,23 +212,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     let active = true;
-    fetchAllFromSupabase().then((remote) => {
-      if (!active || !remote) return;
-      setSupabaseConnected(true);
-      setState((prev) => ({
-        ...prev,
-        students: remote.students,
-        companies: remote.companies,
-        vacancies: remote.vacancies,
-        applications: remote.applications,
-        notifications: remote.notifications,
-        skillsCatalog:
-          remote.skillsCatalog.length > 0 ? remote.skillsCatalog : BASE_SKILLS_CATALOG,
-        activeRole: profile.role,
-        activeStudentId: profile.studentId ?? remote.students[0]?.id ?? '',
-        activeCompanyId: profile.companyId ?? remote.companies[0]?.id ?? '',
-      }));
-    });
+    setIsHydrating(true);
+    fetchAllFromSupabase()
+      .then((remote) => {
+        if (!active || !remote) return;
+        setSupabaseConnected(true);
+        setState((prev) => ({
+          ...prev,
+          students: remote.students,
+          companies: remote.companies,
+          vacancies: remote.vacancies,
+          applications: remote.applications,
+          notifications: remote.notifications,
+          skillsCatalog:
+            remote.skillsCatalog.length > 0 ? remote.skillsCatalog : BASE_SKILLS_CATALOG,
+          activeRole: profile.role,
+          activeStudentId: profile.studentId ?? remote.students[0]?.id ?? '',
+          activeCompanyId: profile.companyId ?? remote.companies[0]?.id ?? '',
+        }));
+      })
+      .finally(() => {
+        if (active) setIsHydrating(false);
+      });
     return () => {
       active = false;
     };
@@ -906,6 +914,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         state,
         supabaseConnected,
+        isHydrating,
         clusters: CLUSTERS,
         universities: UNIVERSITIES,
         currentNow,

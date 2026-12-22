@@ -24,9 +24,15 @@ import type { UserRole } from '../types/domain';
 interface NavItem {
   to: string;
   label: string;
+  mobileLabel?: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: number;
   end?: boolean;
+}
+
+function cleanMobileLabel(label: string): string {
+  const withoutPossessive = label.replace(/^(Mis|Mi|My|Minhas|Meu)\s+/i, '');
+  return withoutPossessive.charAt(0).toUpperCase() + withoutPossessive.slice(1);
 }
 
 export function PortalLayout({
@@ -63,24 +69,94 @@ export function PortalLayout({
   const navItems: NavItem[] =
     role === 'student'
       ? [
-          { to: '/estudiante', label: t.studentNav.opportunities, icon: Briefcase, end: true },
-          { to: '/estudiante/postulaciones', label: t.studentNav.applications, icon: FileCheck2 },
-          { to: '/estudiante/avisos', label: t.studentNav.notifications, icon: Bell, badge: unreadCount },
-          { to: '/estudiante/perfil', label: t.studentNav.profile, icon: UserCircle2 },
+          {
+            to: '/estudiante',
+            label: t.studentNav.opportunities,
+            mobileLabel: t.studentNav.opportunities,
+            icon: Briefcase,
+            end: true,
+          },
+          {
+            to: '/estudiante/postulaciones',
+            label: t.studentNav.applications,
+            mobileLabel: cleanMobileLabel(t.studentNav.applications),
+            icon: FileCheck2,
+          },
+          {
+            to: '/estudiante/avisos',
+            label: t.studentNav.notifications,
+            mobileLabel: t.studentNav.notifications,
+            icon: Bell,
+            badge: unreadCount,
+          },
+          {
+            to: '/estudiante/perfil',
+            label: t.studentNav.profile,
+            mobileLabel: cleanMobileLabel(t.studentNav.profile),
+            icon: UserCircle2,
+          },
         ]
       : role === 'company'
       ? [
-          { to: '/empresa/candidatos', label: t.companyNav.candidates, icon: Users },
-          { to: '/empresa/vacantes', label: t.companyNav.vacancies, icon: Briefcase },
-          { to: '/empresa/vacantes/nueva', label: t.companyNav.newVacancy, icon: PlusCircle },
-          { to: '/empresa/avisos', label: t.companyNav.notifications, icon: Bell, badge: unreadCount },
+          {
+            to: '/empresa/candidatos',
+            label: t.companyNav.candidates,
+            mobileLabel: t.companyNav.candidates,
+            icon: Users,
+          },
+          {
+            to: '/empresa/vacantes',
+            label: t.companyNav.vacancies,
+            mobileLabel: t.companyNav.vacancies,
+            icon: Briefcase,
+          },
+          {
+            to: '/empresa/vacantes/nueva',
+            label: t.companyNav.newVacancy,
+            mobileLabel: t.companyNav.newVacancy,
+            icon: PlusCircle,
+          },
+          {
+            to: '/empresa/avisos',
+            label: t.companyNav.notifications,
+            mobileLabel: t.companyNav.notifications,
+            icon: Bell,
+            badge: unreadCount,
+          },
         ]
       : [
-          { to: '/admin', label: t.adminNav.inbox, icon: Inbox, end: true },
-          { to: '/admin/directorio', label: t.adminNav.directory, icon: FolderSearch },
-          { to: '/admin/alertas', label: t.adminNav.alerts, icon: AlertTriangle },
-          { to: '/admin/indicadores', label: t.adminNav.indicators, icon: BarChart3 },
-          { to: '/admin/avisos', label: t.adminNav.notifications, icon: Bell, badge: unreadCount },
+          {
+            to: '/admin',
+            label: t.adminNav.inbox,
+            mobileLabel: t.adminNav.inbox.split(' ')[0],
+            icon: Inbox,
+            end: true,
+          },
+          {
+            to: '/admin/directorio',
+            label: t.adminNav.directory,
+            mobileLabel: t.adminNav.directory,
+            icon: FolderSearch,
+          },
+          {
+            to: '/admin/alertas',
+            label: t.adminNav.alerts,
+            mobileLabel: t.adminNav.alerts,
+            icon: AlertTriangle,
+          },
+          {
+            to: '/admin/indicadores',
+            label: t.adminNav.indicators,
+            mobileLabel: t.adminNav.indicators,
+            icon: BarChart3,
+          },
+          {
+            to: '/admin/avisos',
+            label: t.adminNav.notifications,
+            mobileLabel: t.adminNav.notifications,
+            icon: Bell,
+            badge: unreadCount,
+          },
         ];
 
   const actorLabel =
@@ -101,9 +177,9 @@ export function PortalLayout({
     <div className="min-h-screen bg-bg text-text flex flex-col lg:flex-row">
       {/* Desktop Sidebar — Clean academic masthead + hairline separation */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface">
-        <div className="flex h-18 items-center px-5 border-b border-border">
-          <Link to="/" className="focus:outline-none">
-            <TalentBridgeLogo />
+        <div className="flex h-18 items-center px-4 border-b border-border overflow-hidden">
+          <Link to="/" className="min-w-0 max-w-full focus:outline-none">
+            <TalentBridgeLogo sidebar />
           </Link>
         </div>
 
@@ -160,12 +236,9 @@ export function PortalLayout({
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar (includes accessible logout + theme + language) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border bg-surface/95 px-3 sm:px-4 backdrop-blur-md lg:hidden">
-          <Link to="/" className="flex items-center gap-2 min-w-0">
-            <TalentBridgeLogo compact />
-            <span className="font-academic text-sm min-[375px]:text-base font-medium text-text truncate">
-              {t.brand.name}
-            </span>
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-1.5 border-b border-border bg-surface/95 px-3 sm:px-4 backdrop-blur-md lg:hidden">
+          <Link to="/" className="flex items-center min-w-0">
+            <TalentBridgeLogo />
           </Link>
           <div className="flex items-center gap-1.5 shrink-0">
             <GlobalControls />
@@ -202,7 +275,9 @@ export function PortalLayout({
               }
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate max-w-full">{item.label.split(' ')[0]}</span>
+              <span className="max-w-full truncate text-center leading-tight">
+                {item.mobileLabel ?? item.label}
+              </span>
               {item.badge !== undefined && item.badge > 0 && (
                 <span className="tabular-nums-clean absolute top-0.5 right-1.5 h-4 min-w-4 rounded-full bg-gold px-1 text-center text-[10px] font-semibold leading-4 text-white">
                   {item.badge}
