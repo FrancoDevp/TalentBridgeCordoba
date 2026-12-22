@@ -211,6 +211,9 @@ export const translations = {
       exportData: 'Exportar mis datos (JSON)',
       requestDeletion: 'Solicitar baja de datos',
       deletionPending: 'Solicitud de baja registrada (en revisión por Coordinación)',
+      cancelMatchPrompt: '¿Necesitás cancelar este match o postulación?',
+      cancelMatchLink: 'Enviar correo a lisandro@test.com',
+      cancelMatchHint: 'Se abrirá tu correo ya redactado con los datos de esta postulación para que sumes el motivo.',
     },
     company: {
       candidatesTitle: 'Candidatos por vacante',
@@ -530,6 +533,9 @@ export const translations = {
       exportData: 'Export my data (JSON)',
       requestDeletion: 'Request data deletion',
       deletionPending: 'Deletion request recorded (under Coordination review)',
+      cancelMatchPrompt: 'Need to cancel this match or application?',
+      cancelMatchLink: 'Email lisandro@test.com',
+      cancelMatchHint: 'Opens a pre-filled email with this opportunity so you can add your reason.',
     },
     company: {
       candidatesTitle: 'Candidates by vacancy',
@@ -849,6 +855,9 @@ export const translations = {
       exportData: 'Exportar meus dados (JSON)',
       requestDeletion: 'Solicitar exclusão de dados',
       deletionPending: 'Solicitação registrada (em análise pela Coordenação)',
+      cancelMatchPrompt: 'Precisa cancelar este match ou candidatura?',
+      cancelMatchLink: 'Enviar e-mail para lisandro@test.com',
+      cancelMatchHint: 'Abrirá um e-mail pré-preenchido com esta vaga para você informar o motivo.',
     },
     company: {
       candidatesTitle: 'Candidatos por vaga',

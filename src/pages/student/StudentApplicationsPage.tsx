@@ -1,10 +1,11 @@
 import { useSearchParams } from 'react-router-dom';
-import { Building2, Calendar, Check, ExternalLink, MessageSquareText } from 'lucide-react';
+import { Building2, Calendar, Check, ExternalLink, Mail, MessageSquareText } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { MatchBadge, StatusBadge } from '../../components/Badges';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
+import { buildCancelMatchMailto } from '../../lib/cancelMailto';
 import type { ApplicationStatus } from '../../types/domain';
 
 function getFlowStepIndex(status: ApplicationStatus): number {
@@ -194,6 +195,25 @@ export function StudentApplicationsPage() {
                       <p className="text-sm leading-relaxed text-text-muted max-w-[62ch]">
                         {visibleFeedback}
                       </p>
+                    </div>
+                  )}
+                  {/* Direct email link to Lisandro to request cancellation (all students, non-closed apps) */}
+                  {app.status !== 'feedback_enviado' && app.status !== 'rechazada_coord' && (
+                    <div className="border-t border-border pt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-text-muted">{t.student.cancelMatchPrompt}</span>
+                      <a
+                        href={buildCancelMatchMailto({
+                          locale,
+                          student: activeStudent,
+                          vacancyTitle: vacancy?.title ?? 'Postulación',
+                          companyName: company?.name ?? 'Empresa',
+                          statusLabel: t.statuses[app.status],
+                        })}
+                        className="inline-flex items-center gap-1.5 font-medium text-text underline decoration-gold-border underline-offset-4 hover:text-gold hover:decoration-gold transition-colors duration-200"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
+                        <span>{t.student.cancelMatchLink}</span>
+                      </a>
                     </div>
                   )}
                 </article>

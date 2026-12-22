@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Globe,
+  Mail,
   MapPin,
   X,
 } from 'lucide-react';
@@ -15,11 +16,12 @@ import { MatchBadge, SkillBarCompare } from '../../components/Badges';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
+import { buildCancelMatchMailto } from '../../lib/cancelMailto';
 import type { MatchResult, Vacancy } from '../../types/domain';
 
 export function StudentOpportunitiesPage() {
   const { state, activeStudent, clusters, applyToVacancy } = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const [filterLabel, setFilterLabel] = useState<'all' | 'strong' | 'low_gap'>('all');
   const [selected, setSelected] = useState<{ vacancy: Vacancy; match: MatchResult } | null>(null);
@@ -281,26 +283,57 @@ export function StudentOpportunitiesPage() {
                 </div>
               </div>
 
-              {/* Single Primary CTA */}
-              <div className="border-t border-border pt-5">
-                {state.applications.some(
-                  (a) => a.studentId === activeStudent.id && a.vacancyId === selected.vacancy.id
-                ) ? (
-                  <p className="text-center text-sm font-medium text-success">
-                    ✓ {t.student.alreadyApplied}
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      applyToVacancy(activeStudent.id, selected.vacancy.id);
-                      setSelected(null);
-                    }}
-                    className="w-full rounded-lg bg-navy py-3 text-sm font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
-                  >
-                    {t.student.applyOneClick}
-                  </button>
-                )}
+              {/* Single Primary CTA + Direct Email to Lisandro to cancel match */}
+              <div className="border-t border-border pt-5 space-y-4">
+                {(() => {
+                  const existingApp = state.applications.find(
+                    (a) =>
+                      a.studentId === activeStudent.id && a.vacancyId === selected.vacancy.id
+                  );
+                  const compName =
+                    state.companies.find((c) => c.id === selected.vacancy.companyId)?.name ??
+                    'Empresa';
+                  const cancelHref = buildCancelMatchMailto({
+                    locale,
+                    student: activeStudent,
+                    vacancyTitle: selected.vacancy.title,
+                    companyName: compName,
+                    statusLabel: existingApp ? t.statuses[existingApp.status] : undefined,
+                  });
+
+                  return (
+                    <>
+                      {existingApp ? (
+                        <p className="text-center text-sm font-medium text-success">
+                          ✓ {t.student.alreadyApplied}
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => applyToVacancy(activeStudent.id, selected.vacancy.id)}
+                          className="w-full rounded-lg bg-navy py-3 text-sm font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
+                        >
+                          {t.student.applyOneClick}
+                        </button>
+                      )}
+
+                      {/* Direct pre-filled email link to Lisandro (never an instant cancel button) */}
+                      <div className="border-t border-border pt-4 space-y-1 text-xs">
+                        <p className="text-text-muted">{t.student.cancelMatchPrompt}</p>
+                        <a
+                          href={cancelHref}
+                          className="inline-flex items-center gap-1.5 font-medium text-text underline decoration-gold-border underline-offset-4 hover:text-gold hover:decoration-gold transition-colors duration-200"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-gold shrink-0" />
+                          <span>{t.student.cancelMatchLink}</span>
+                        </a>
+                        <p className="text-[11px] text-text-muted leading-relaxed">
+                          {t.student.cancelMatchHint}
+                        </p>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>
