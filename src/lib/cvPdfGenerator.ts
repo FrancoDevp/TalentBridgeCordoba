@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import type { Locale, StudentProfile, UniversityItem } from '../types/domain';
 
 interface PdfLabels {
@@ -21,7 +20,7 @@ interface PdfLabels {
 
 const PDF_LABELS: Record<Locale, PdfLabels> = {
   es: {
-    subtitle: 'PLATAFORMA ACADÉMICA · CÓRDOBA CAPITAL',
+    subtitle: 'PLATAFORMA ACADÉMICA · CIUDAD DE CÓRDOBA',
     programPracticas: 'Prácticas Pre-Profesionales',
     programInside: 'Inside Córdoba · Digital Nomads',
     contactTitle: 'CONTACTO Y FORMACIÓN',
@@ -38,7 +37,7 @@ const PDF_LABELS: Record<Locale, PdfLabels> = {
     generatedBy: 'Talent Bridge Córdoba · CV Oficial del Perfil',
   },
   en: {
-    subtitle: 'ACADEMIC PLATFORM · CÓRDOBA CAPITAL',
+    subtitle: 'ACADEMIC PLATFORM · CITY OF CÓRDOBA',
     programPracticas: 'Pre-Professional Internships',
     programInside: 'Inside Córdoba · Digital Nomads',
     contactTitle: 'CONTACT & EDUCATION',
@@ -55,7 +54,7 @@ const PDF_LABELS: Record<Locale, PdfLabels> = {
     generatedBy: 'Talent Bridge Córdoba · Official Profile CV',
   },
   pt: {
-    subtitle: 'PLATAFORMA ACADÊMICA · CÓRDOBA CAPITAL',
+    subtitle: 'PLATAFORMA ACADÊMICA · CIDADE DE CÓRDOBA',
     programPracticas: 'Práticas Pré-Profissionais',
     programInside: 'Inside Córdoba · Digital Nomads',
     contactTitle: 'CONTATO E FORMAÇÃO',
@@ -83,11 +82,12 @@ export function getStudentCvPdfFilename(student: Pick<StudentProfile, 'firstName
   return `CV_${safe || 'Estudiante'}_TalentBridge.pdf`;
 }
 
-export function downloadStudentCvPdf(params: {
+export async function downloadStudentCvPdf(params: {
   student: StudentProfile;
   universities: UniversityItem[];
   locale: Locale;
 }) {
+  const { jsPDF } = await import('jspdf');
   const { student, universities, locale } = params;
   const L = PDF_LABELS[locale];
 

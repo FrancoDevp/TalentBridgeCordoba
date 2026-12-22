@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BASE_SKILLS_CATALOG,
   CLUSTERS,
@@ -13,7 +13,6 @@ import {
 import { normalizeSkillSlug } from '../lib/matching';
 import { clampText, MAX_CSV_IMPORT_ROWS, sanitizeSafeUrl } from '../lib/security';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { useAuth } from './AuthContext';
 import {
   fetchAllFromSupabase,
   markAllNotificationsReadInDb,
@@ -26,6 +25,7 @@ import {
   upsertVacancies,
   upsertVacancy,
 } from '../lib/supabaseRepo';
+import { useAuth } from './AuthContext';
 import type {
   Application,
   AppNotification,
@@ -51,6 +51,18 @@ interface PersistedState {
 }
 
 const STORAGE_KEY = 'talent_bridge_state_v2';
+
+export function isNotificationForActor(
+  n: AppNotification,
+  role: UserRole,
+  activeStudentId: string,
+  activeCompanyId: string
+): boolean {
+  if (n.targetRole !== role) return false;
+  if (role === 'admin' || !n.targetEntityId) return true;
+  if (role === 'student') return n.targetEntityId === activeStudentId;
+  return n.targetEntityId === activeCompanyId;
+}
 
 function buildInitialState(): PersistedState {
   return {
@@ -151,12 +163,11 @@ interface AppContextValue {
   setActiveRole: (role: UserRole) => void;
   setActiveStudentId: (id: string) => void;
   setActiveCompanyId: (id: string) => void;
-  toggleWorkflowMode: () => void;
   advanceSimulatedDays: (days: number) => void;
   resetDemo: () => void;
   addCustomSkillToCatalog: (displayName: string) => { slug: string; displayName: string };
   updateStudentProfile: (student: StudentProfile) => void;
-  createStudentProfile: (student: Omit<StudentProfile, 'id'>) => StudentProfile;
+  createStudentProfile: (student: Omit<StudentProfile, 'id'>) => Promise<StudentProfile>;
   requestStudentDeletion: (studentId: string) => void;
   resolveStudentDeletion: (studentId: string) => void;
   applyToVacancy: (studentId: string, vacancyId: string) => Application;
@@ -192,6 +203,9 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const { authEnabled, session, profile, linkStudentProfile } = useAuth();
   const [state, setState] = useState<PersistedState>(() => loadState());
+  const stateRef = useRef<PersistedState>(state);
+  stateRef.current = state;
+
   const [supabaseConnected, setSupabaseConnected] = useState(false);
   const [isHydrating, setIsHydrating] = useState(false);
 
@@ -271,18 +285,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return d.toISOString();
   };
 
-  const addNotification = (
-    list: AppNotification[],
+  const buildNotification = (
     item: Omit<AppNotification, 'id' | 'isRead' | 'createdAt'>
-  ): AppNotification[] => [
-    {
-      ...item,
-      id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      isRead: false,
-      createdAt: currentNow.toISOString(),
-    },
-    ...list,
-  ];
+  ): AppNotification => ({
+    ...item,
+    id: `not-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    isRead: false,
+    createdAt: currentNow.toISOString(),
+  });
 
   const setActiveRole = (role: UserRole) =>
     setState((prev) => ({ ...prev, activeRole: role }));
@@ -292,20 +302,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setActiveCompanyId = (id: string) =>
     setState((prev) => ({ ...prev, activeCompanyId: id }));
-
-  const toggleWorkflowMode = () =>
-    setState((prev) => {
-      const nextV2 = prev.workflowConfig.requireCoordinatorValidation;
-      return {
-        ...prev,
-        workflowConfig: {
-          ...prev.workflowConfig,
-          requireCoordinatorValidation: !nextV2,
-          companyDirectInterviewScheduling: nextV2,
-          autoSendRejectionFeedback: nextV2,
-        },
-      };
-    });
 
   const advanceSimulatedDays = (days: number) =>
     setState((prev) => ({ ...prev, simulatedDaysOffset: prev.simulatedDaysOffset + days }));
@@ -340,7 +336,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
-  const createStudentProfile = (studentInput: Omit<StudentProfile, 'id'>): StudentProfile => {
+  const createStudentProfile = async (
+    studentInput: Omit<StudentProfile, 'id'>
+  ): Promise<StudentProfile> => {
     const newStudent: StudentProfile = {
       ...studentInput,
       id: `stu-${Date.now().toString(36)}`,
@@ -352,73 +350,71 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       career: clampText(studentInput.career, 160),
       cvSummary: clampText(studentInput.cvSummary, 2000),
     };
-    void upsertStudent(newStudent).then(() => {
-      if (authEnabled && profile?.role === 'student' && !profile.studentId) {
-        return linkStudentProfile(newStudent.id);
-      }
-      return undefined;
+
+    const notif = buildNotification({
+      targetRole: 'admin',
+      title: `Nuevo perfil cargado: ${newStudent.firstName} ${newStudent.lastName}`,
+      body: `${newStudent.career} (${newStudent.country}) completó su registro con consentimiento de datos.`,
+      deepLink: '/admin/directorio?tab=students',
     });
-    setState((prev) => {
-      const nextNotifs = addNotification(prev.notifications, {
-        targetRole: 'admin',
-        title: `Nuevo perfil cargado: ${newStudent.firstName} ${newStudent.lastName}`,
-        body: `${newStudent.career} (${newStudent.country}) completó su registro con consentimiento de datos.`,
-        deepLink: '/admin/directorio?tab=students',
-      });
-      void upsertNotifications([nextNotifs[0]]);
-      return {
-        ...prev,
-        students: [newStudent, ...prev.students],
-        activeStudentId: newStudent.id,
-        notifications: nextNotifs,
-      };
-    });
+
+    setState((prev) => ({
+      ...prev,
+      students: [newStudent, ...prev.students],
+      activeStudentId: newStudent.id,
+      notifications: [notif, ...prev.notifications],
+    }));
+
+    await upsertStudent(newStudent);
+    if (authEnabled && profile?.role === 'student' && !profile.studentId) {
+      await linkStudentProfile(newStudent.id);
+    }
+    void upsertNotifications([notif]);
+
     return newStudent;
   };
 
   const requestStudentDeletion = (studentId: string) => {
-    setState((prev) => {
-      const stu = prev.students.find((s) => s.id === studentId);
-      const updatedStu = stu ? { ...stu, deletionRequestedAt: currentNow.toISOString() } : null;
-      if (updatedStu) void upsertStudent(updatedStu);
-      const nextNotifs = addNotification(prev.notifications, {
-        targetRole: 'admin',
-        title: `Solicitud de baja Ley 25.326: ${stu ? `${stu.firstName} ${stu.lastName}` : studentId}`,
-        body: 'El estudiante solicitó la eliminación de sus datos personales.',
-        deepLink: '/admin/alertas?tab=privacy',
-      });
-      void upsertNotifications([nextNotifs[0]]);
-      return {
-        ...prev,
-        students: prev.students.map((s) =>
-          s.id === studentId && updatedStu ? updatedStu : s
-        ),
-        notifications: nextNotifs,
-      };
+    const snap = stateRef.current;
+    const stu = snap.students.find((s) => s.id === studentId);
+    const updatedStu = stu ? { ...stu, deletionRequestedAt: currentNow.toISOString() } : null;
+    const notif = buildNotification({
+      targetRole: 'admin',
+      title: `Solicitud de baja Ley 25.326: ${stu ? `${stu.firstName} ${stu.lastName}` : studentId}`,
+      body: 'El estudiante solicitó la eliminación de sus datos personales.',
+      deepLink: '/admin/alertas?tab=privacy',
     });
+
+    if (updatedStu) void upsertStudent(updatedStu);
+    void upsertNotifications([notif]);
+
+    setState((prev) => ({
+      ...prev,
+      students: prev.students.map((s) => (s.id === studentId && updatedStu ? updatedStu : s)),
+      notifications: [notif, ...prev.notifications],
+    }));
   };
 
   const resolveStudentDeletion = (studentId: string) => {
-    setState((prev) => {
-      const stu = prev.students.find((s) => s.id === studentId);
-      const updatedStu = stu ? { ...stu, deletionRequestedAt: undefined } : null;
-      if (updatedStu) void upsertStudent(updatedStu);
-      return {
-        ...prev,
-        students: prev.students.map((s) =>
-          s.id === studentId && updatedStu ? updatedStu : s
-        ),
-      };
-    });
+    const stu = stateRef.current.students.find((s) => s.id === studentId);
+    if (!stu) return;
+    const updatedStu: StudentProfile = { ...stu, deletionRequestedAt: undefined };
+    void upsertStudent(updatedStu);
+
+    setState((prev) => ({
+      ...prev,
+      students: prev.students.map((s) => (s.id === studentId ? updatedStu : s)),
+    }));
   };
 
   const applyToVacancy = (studentId: string, vacancyId: string): Application => {
-    const existing = state.applications.find(
+    const snap = stateRef.current;
+    const existing = snap.applications.find(
       (a) => a.studentId === studentId && a.vacancyId === vacancyId
     );
     if (existing) return existing;
 
-    const directToCompany = !state.workflowConfig.requireCoordinatorValidation;
+    const directToCompany = !snap.workflowConfig.requireCoordinatorValidation;
     const newApp: Application = {
       id: `app-${Date.now().toString(36)}`,
       studentId,
@@ -429,141 +425,141 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       lastActionAt: currentNow.toISOString(),
       slaDueAt: makeDueIso(
         directToCompany
-          ? state.workflowConfig.companyResponseSlaDays
-          : state.workflowConfig.validationSlaDays
+          ? snap.workflowConfig.companyResponseSlaDays
+          : snap.workflowConfig.validationSlaDays
       ),
     };
 
-    setState((prev) => {
-      const stu = prev.students.find((s) => s.id === studentId);
-      const vac = prev.vacancies.find((v) => v.id === vacancyId);
-      let nextNotifs = prev.notifications;
+    const stu = snap.students.find((s) => s.id === studentId);
+    const vac = snap.vacancies.find((v) => v.id === vacancyId);
+    const createdNotif = vac
+      ? buildNotification(
+          directToCompany
+            ? {
+                targetRole: 'company',
+                targetEntityId: vac.companyId,
+                title: `Nueva postulación directa (V2): ${stu?.firstName} ${stu?.lastName}`,
+                body: `Perfil completo y CV disponibles para ${vac.title}.`,
+                deepLink: `/empresa/candidatos?vacancy=${vac.id}`,
+              }
+            : {
+                targetRole: 'admin',
+                title: `Nueva postulación por validar: ${stu?.firstName} ${stu?.lastName}`,
+                body: `Postuló a ${vac.title}. Revisá sus habilidades para habilitar envío a empresa.`,
+                deepLink: '/admin?tab=validation',
+              }
+        )
+      : null;
 
-      if (directToCompany && vac) {
-        nextNotifs = addNotification(nextNotifs, {
-          targetRole: 'company',
-          targetEntityId: vac.companyId,
-          title: `Nueva postulación directa (V2): ${stu?.firstName} ${stu?.lastName}`,
-          body: `Perfil completo y CV disponibles para ${vac.title}.`,
-          deepLink: `/empresa/candidatos?vacancy=${vac.id}`,
-        });
-      } else if (vac) {
-        nextNotifs = addNotification(nextNotifs, {
-          targetRole: 'admin',
-          title: `Nueva postulación por validar: ${stu?.firstName} ${stu?.lastName}`,
-          body: `Postuló a ${vac.title}. Revisá sus habilidades para habilitar envío a empresa.`,
-          deepLink: '/admin?tab=validation',
-        });
-      }
+    void upsertApplication(newApp);
+    if (createdNotif) void upsertNotifications([createdNotif]);
 
-      void upsertApplication(newApp);
-      if (nextNotifs.length > prev.notifications.length) {
-        void upsertNotifications([nextNotifs[0]]);
-      }
-
-      return {
-        ...prev,
-        applications: [newApp, ...prev.applications],
-        notifications: nextNotifs,
-      };
-    });
+    setState((prev) => ({
+      ...prev,
+      applications: [newApp, ...prev.applications],
+      notifications: createdNotif ? [createdNotif, ...prev.notifications] : prev.notifications,
+    }));
 
     return newApp;
   };
 
   const validateApplication = (applicationId: string) => {
-    setState((prev) => {
-      const app = prev.applications.find((a) => a.id === applicationId);
-      if (!app) return prev;
-      const stu = prev.students.find((s) => s.id === app.studentId);
-      const vac = prev.vacancies.find((v) => v.id === app.vacancyId);
+    const snap = stateRef.current;
+    const app = snap.applications.find((a) => a.id === applicationId);
+    if (!app) return;
+    const stu = snap.students.find((s) => s.id === app.studentId);
+    const vac = snap.vacancies.find((v) => v.id === app.vacancyId);
 
-      let nextNotifs = prev.notifications;
-      const createdNotifs: AppNotification[] = [];
-      if (vac) {
-        nextNotifs = addNotification(nextNotifs, {
+    const createdNotifs: AppNotification[] = [];
+    if (vac) {
+      createdNotifs.push(
+        buildNotification({
           targetRole: 'company',
           targetEntityId: vac.companyId,
           title: `Candidato validado por Lisandro: ${stu?.firstName} ${stu?.lastName}`,
           body: `Ya podés ver el perfil completo y CV para ${vac.title}.`,
           deepLink: `/empresa/candidatos?vacancy=${vac.id}`,
-        });
-        createdNotifs.push(nextNotifs[0]);
-      }
-      nextNotifs = addNotification(nextNotifs, {
+        })
+      );
+    }
+    createdNotifs.push(
+      buildNotification({
         targetRole: 'student',
         targetEntityId: app.studentId,
-        title: `Postulación enviada a empresa`,
+        title: 'Postulación enviada a empresa',
         body: `Coordinación validó tu perfil para ${vac?.title ?? 'la vacante'}.`,
         deepLink: `/estudiante/postulaciones?app=${app.id}`,
-      });
-      createdNotifs.push(nextNotifs[0]);
+      })
+    );
 
-      const updatedStu = stu
-        ? {
-            ...stu,
-            profileStatus: 'validated' as const,
-            validatedAt: currentNow.toISOString(),
-            validationNote: undefined,
-          }
-        : null;
-      const updatedApp: Application = {
-        ...app,
-        status: 'enviada_empresa',
-        lastActionAt: currentNow.toISOString(),
-        slaDueAt: makeDueIso(prev.workflowConfig.companyResponseSlaDays),
-      };
-      if (updatedStu) void upsertStudent(updatedStu);
-      void upsertApplication(updatedApp);
-      void upsertNotifications(createdNotifs);
+    const updatedStu: StudentProfile | null = stu
+      ? {
+          ...stu,
+          profileStatus: 'validated',
+          validatedAt: currentNow.toISOString(),
+          validationNote: undefined,
+        }
+      : null;
 
-      return {
-        ...prev,
-        students: prev.students.map((s) => (s.id === app.studentId && updatedStu ? updatedStu : s)),
-        applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
-        notifications: nextNotifs,
-      };
-    });
+    const updatedApp: Application = {
+      ...app,
+      status: 'enviada_empresa',
+      lastActionAt: currentNow.toISOString(),
+      slaDueAt: makeDueIso(snap.workflowConfig.companyResponseSlaDays),
+    };
+
+    if (updatedStu) void upsertStudent(updatedStu);
+    void upsertApplication(updatedApp);
+    void upsertNotifications(createdNotifs);
+
+    setState((prev) => ({
+      ...prev,
+      students: prev.students.map((s) => (s.id === app.studentId && updatedStu ? updatedStu : s)),
+      applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+      notifications: [...createdNotifs, ...prev.notifications],
+    }));
   };
 
   const validateAllPending = () => {
-    const pendingIds = state.applications
+    const pendingIds = stateRef.current.applications
       .filter((a) => a.status === 'en_validacion')
       .map((a) => a.id);
     pendingIds.forEach((id) => validateApplication(id));
   };
 
   const requestProfileFix = (applicationId: string, note: string) => {
-    setState((prev) => {
-      const app = prev.applications.find((a) => a.id === applicationId);
-      if (!app) return prev;
-      const stu = prev.students.find((s) => s.id === app.studentId);
-      const updatedStu = stu
-        ? { ...stu, profileStatus: 'needs_update' as const, validationNote: note }
-        : null;
-      const updatedApp: Application = {
-        ...app,
-        status: 'ajuste_solicitado',
-        coordinatorFeedbackText: note,
-        lastActionAt: currentNow.toISOString(),
-      };
-      const nextNotifs = addNotification(prev.notifications, {
-        targetRole: 'student',
-        targetEntityId: app.studentId,
-        title: 'Coordinación te pidió un ajuste antes de enviar a empresa',
-        body: note,
-        deepLink: '/estudiante/perfil',
-      });
-      if (updatedStu) void upsertStudent(updatedStu);
-      void upsertApplication(updatedApp);
-      void upsertNotifications([nextNotifs[0]]);
-      return {
-        ...prev,
-        students: prev.students.map((s) => (s.id === app.studentId && updatedStu ? updatedStu : s)),
-        applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
-        notifications: nextNotifs,
-      };
+    const snap = stateRef.current;
+    const app = snap.applications.find((a) => a.id === applicationId);
+    if (!app) return;
+    const stu = snap.students.find((s) => s.id === app.studentId);
+
+    const updatedStu: StudentProfile | null = stu
+      ? { ...stu, profileStatus: 'needs_update', validationNote: note }
+      : null;
+    const updatedApp: Application = {
+      ...app,
+      status: 'ajuste_solicitado',
+      coordinatorFeedbackText: note,
+      lastActionAt: currentNow.toISOString(),
+    };
+    const notif = buildNotification({
+      targetRole: 'student',
+      targetEntityId: app.studentId,
+      title: 'Coordinación te pidió un ajuste antes de enviar a empresa',
+      body: note,
+      deepLink: '/estudiante/perfil',
     });
+
+    if (updatedStu) void upsertStudent(updatedStu);
+    void upsertApplication(updatedApp);
+    void upsertNotifications([notif]);
+
+    setState((prev) => ({
+      ...prev,
+      students: prev.students.map((s) => (s.id === app.studentId && updatedStu ? updatedStu : s)),
+      applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+      notifications: [notif, ...prev.notifications],
+    }));
   };
 
   const submitCompanyDecision: AppContextValue['submitCompanyDecision'] = ({
@@ -575,73 +571,70 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     directInterviewAt,
     directInterviewLink,
   }) => {
-    setState((prev) => {
-      const app = prev.applications.find((a) => a.id === applicationId);
-      if (!app) return prev;
-      const stu = prev.students.find((s) => s.id === app.studentId);
-      const vac = prev.vacancies.find((v) => v.id === app.vacancyId);
-      const comp = prev.companies.find((c) => c.id === vac?.companyId);
+    const snap = stateRef.current;
+    const app = snap.applications.find((a) => a.id === applicationId);
+    if (!app) return;
+    const stu = snap.students.find((s) => s.id === app.studentId);
+    const vac = snap.vacancies.find((v) => v.id === app.vacancyId);
+    const comp = snap.companies.find((c) => c.id === vac?.companyId);
 
-      const isDirectV2 = !prev.workflowConfig.requireCoordinatorValidation;
-      let nextStatus = app.status;
-      if (decision === 'ok') {
-        nextStatus = isDirectV2 && directInterviewAt ? 'entrevista_agendada' : 'interes_empresa';
-      } else if (decision === 'micro_test') {
-        nextStatus = 'micro_prueba_solicitada';
-      } else {
-        nextStatus = isDirectV2 ? 'feedback_enviado' : 'descartada_empresa';
-      }
+    const isDirectV2 = !snap.workflowConfig.requireCoordinatorValidation;
+    let nextStatus = app.status;
+    if (decision === 'ok') {
+      nextStatus = isDirectV2 && directInterviewAt ? 'entrevista_agendada' : 'interes_empresa';
+    } else if (decision === 'micro_test') {
+      nextStatus = 'micro_prueba_solicitada';
+    } else {
+      nextStatus = isDirectV2 ? 'feedback_enviado' : 'descartada_empresa';
+    }
 
-      let nextNotifs = prev.notifications;
-      if (isDirectV2) {
-        nextNotifs = addNotification(nextNotifs, {
-          targetRole: 'student',
-          targetEntityId: app.studentId,
-          title:
-            decision === 'ok'
-              ? `${comp?.name ?? 'La empresa'} quiere avanzar con vos`
-              : decision === 'micro_test'
-              ? `${comp?.name ?? 'La empresa'} solicitó una breve charla / prueba`
-              : `Devolución recibida de ${comp?.name ?? 'la empresa'}`,
-          body: feedbackText,
-          deepLink: `/estudiante/postulaciones?app=${app.id}`,
-        });
-      } else {
-        nextNotifs = addNotification(nextNotifs, {
-          targetRole: 'admin',
-          title: `${comp?.name ?? 'Empresa'} respondió (${decision === 'ok' ? 'OK' : decision === 'discarded' ? 'Descartar' : 'Prueba'}) — ${stu?.firstName} ${stu?.lastName}`,
-          body: feedbackText,
-          deepLink: '/admin?tab=responses',
-        });
-      }
+    const notif = buildNotification(
+      isDirectV2
+        ? {
+            targetRole: 'student',
+            targetEntityId: app.studentId,
+            title:
+              decision === 'ok'
+                ? `${comp?.name ?? 'La empresa'} quiere avanzar con vos`
+                : decision === 'micro_test'
+                ? `${comp?.name ?? 'La empresa'} solicitó una breve charla / prueba`
+                : `Devolución recibida de ${comp?.name ?? 'la empresa'}`,
+            body: feedbackText,
+            deepLink: `/estudiante/postulaciones?app=${app.id}`,
+          }
+        : {
+            targetRole: 'admin',
+            title: `${comp?.name ?? 'Empresa'} respondió (${decision === 'ok' ? 'OK' : decision === 'discarded' ? 'Descartar' : 'Prueba'}) — ${stu?.firstName} ${stu?.lastName}`,
+            body: feedbackText,
+            deepLink: '/admin?tab=responses',
+          }
+    );
 
-      const safeDirectLink = sanitizeSafeUrl(directInterviewLink);
-      const updatedApp: Application = {
-        ...app,
-        status: nextStatus,
-        companyDecision: decision,
-        feedbackReasons: reasons,
-        companyFeedbackText: clampText(feedbackText, 2000),
-        coordinatorFeedbackText: isDirectV2
-          ? clampText(feedbackText, 2000)
-          : app.coordinatorFeedbackText,
-        microTestPrompt: microTestPrompt ? clampText(microTestPrompt, 1000) : app.microTestPrompt,
-        interviewAt: directInterviewAt || app.interviewAt,
-        interviewLink: safeDirectLink || app.interviewLink,
-        lastActionAt: currentNow.toISOString(),
-        slaDueAt: makeDueIso(3),
-      };
-      void upsertApplication(updatedApp);
-      if (nextNotifs.length > prev.notifications.length) {
-        void upsertNotifications([nextNotifs[0]]);
-      }
+    const safeDirectLink = sanitizeSafeUrl(directInterviewLink);
+    const updatedApp: Application = {
+      ...app,
+      status: nextStatus,
+      companyDecision: decision,
+      feedbackReasons: reasons,
+      companyFeedbackText: clampText(feedbackText, 2000),
+      coordinatorFeedbackText: isDirectV2
+        ? clampText(feedbackText, 2000)
+        : app.coordinatorFeedbackText,
+      microTestPrompt: microTestPrompt ? clampText(microTestPrompt, 1000) : app.microTestPrompt,
+      interviewAt: directInterviewAt || app.interviewAt,
+      interviewLink: safeDirectLink || app.interviewLink,
+      lastActionAt: currentNow.toISOString(),
+      slaDueAt: makeDueIso(3),
+    };
 
-      return {
-        ...prev,
-        applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
-        notifications: nextNotifs,
-      };
-    });
+    void upsertApplication(updatedApp);
+    void upsertNotifications([notif]);
+
+    setState((prev) => ({
+      ...prev,
+      applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+      notifications: [notif, ...prev.notifications],
+    }));
   };
 
   const scheduleInterviewByCoord: AppContextValue['scheduleInterviewByCoord'] = ({
@@ -650,106 +643,109 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     interviewLink,
     note,
   }) => {
-    setState((prev) => {
-      const app = prev.applications.find((a) => a.id === applicationId);
-      if (!app) return prev;
-      const vac = prev.vacancies.find((v) => v.id === app.vacancyId);
-      const comp = prev.companies.find((c) => c.id === vac?.companyId);
+    const snap = stateRef.current;
+    const app = snap.applications.find((a) => a.id === applicationId);
+    if (!app) return;
+    const vac = snap.vacancies.find((v) => v.id === app.vacancyId);
+    const comp = snap.companies.find((c) => c.id === vac?.companyId);
 
-      let nextNotifs = addNotification(prev.notifications, {
+    const createdNotifs: AppNotification[] = [
+      buildNotification({
         targetRole: 'student',
         targetEntityId: app.studentId,
         title: `Entrevista agendada con ${comp?.name ?? 'la empresa'}`,
         body: `${note || app.companyFeedbackText || 'Coordinación agendó la reunión junto a la universidad.'}`,
         deepLink: `/estudiante/postulaciones?app=${app.id}`,
-      });
-      if (vac) {
-        nextNotifs = addNotification(nextNotifs, {
+      }),
+    ];
+    if (vac) {
+      createdNotifs.push(
+        buildNotification({
           targetRole: 'company',
           targetEntityId: vac.companyId,
-          title: `Entrevista confirmada por Coordinación`,
+          title: 'Entrevista confirmada por Coordinación',
           body: `Se coordinó la entrevista para ${vac.title}.`,
           deepLink: `/empresa/candidatos?vacancy=${vac.id}`,
-        });
-      }
+        })
+      );
+    }
 
-      const safeLink = sanitizeSafeUrl(interviewLink) ?? undefined;
-      const cleanNote = note ? clampText(note, 1000) : undefined;
-      const updatedApp: Application = {
-        ...app,
-        status: 'entrevista_agendada',
-        interviewAt,
-        interviewLink: safeLink,
-        interviewNote: cleanNote,
-        coordinatorFeedbackText: cleanNote || app.companyFeedbackText,
-        rriNotified: true,
-        lastActionAt: currentNow.toISOString(),
-      };
-      void upsertApplication(updatedApp);
-      void upsertNotifications(nextNotifs.slice(0, vac ? 2 : 1));
+    const safeLink = sanitizeSafeUrl(interviewLink) ?? undefined;
+    const cleanNote = note ? clampText(note, 1000) : undefined;
+    const updatedApp: Application = {
+      ...app,
+      status: 'entrevista_agendada',
+      interviewAt,
+      interviewLink: safeLink,
+      interviewNote: cleanNote,
+      coordinatorFeedbackText: cleanNote || app.companyFeedbackText,
+      rriNotified: true,
+      lastActionAt: currentNow.toISOString(),
+    };
 
-      return {
-        ...prev,
-        applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
-        notifications: nextNotifs,
-      };
-    });
+    void upsertApplication(updatedApp);
+    void upsertNotifications(createdNotifs);
+
+    setState((prev) => ({
+      ...prev,
+      applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+      notifications: [...createdNotifs, ...prev.notifications],
+    }));
   };
 
   const sendFeedbackByCoord = (applicationId: string, text: string) => {
-    setState((prev) => {
-      const app = prev.applications.find((a) => a.id === applicationId);
-      if (!app) return prev;
-      const vac = prev.vacancies.find((v) => v.id === app.vacancyId);
+    const snap = stateRef.current;
+    const app = snap.applications.find((a) => a.id === applicationId);
+    if (!app) return;
+    const vac = snap.vacancies.find((v) => v.id === app.vacancyId);
 
-      const updatedApp: Application = {
-        ...app,
-        status: 'feedback_enviado',
-        coordinatorFeedbackText: text,
-        lastActionAt: currentNow.toISOString(),
-      };
-      const nextNotifs = addNotification(prev.notifications, {
-        targetRole: 'student',
-        targetEntityId: app.studentId,
-        title: `Devolución sobre tu postulación: ${vac?.title ?? ''}`,
-        body: text,
-        deepLink: `/estudiante/postulaciones?app=${app.id}`,
-      });
-      void upsertApplication(updatedApp);
-      void upsertNotifications([nextNotifs[0]]);
-
-      return {
-        ...prev,
-        applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
-        notifications: nextNotifs,
-      };
+    const updatedApp: Application = {
+      ...app,
+      status: 'feedback_enviado',
+      coordinatorFeedbackText: text,
+      lastActionAt: currentNow.toISOString(),
+    };
+    const notif = buildNotification({
+      targetRole: 'student',
+      targetEntityId: app.studentId,
+      title: `Devolución sobre tu postulación: ${vac?.title ?? ''}`,
+      body: text,
+      deepLink: `/estudiante/postulaciones?app=${app.id}`,
     });
+
+    void upsertApplication(updatedApp);
+    void upsertNotifications([notif]);
+
+    setState((prev) => ({
+      ...prev,
+      applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+      notifications: [notif, ...prev.notifications],
+    }));
   };
 
   const confirmPlacement = (applicationId: string) => {
-    setState((prev) => {
-      const app = prev.applications.find((a) => a.id === applicationId);
-      if (!app) return prev;
-      const updatedApp: Application = {
-        ...app,
-        status: 'vinculada',
-        lastActionAt: currentNow.toISOString(),
-      };
-      const vac = prev.vacancies.find((v) => v.id === app.vacancyId);
-      const updatedVac = vac
-        ? { ...vac, slotsFilled: Math.min(vac.slotsTotal, vac.slotsFilled + 1) }
-        : null;
-      void upsertApplication(updatedApp);
-      if (updatedVac) void upsertVacancy(updatedVac);
+    const snap = stateRef.current;
+    const app = snap.applications.find((a) => a.id === applicationId);
+    if (!app) return;
 
-      return {
-        ...prev,
-        applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
-        vacancies: prev.vacancies.map((v) =>
-          v.id === app.vacancyId && updatedVac ? updatedVac : v
-        ),
-      };
-    });
+    const updatedApp: Application = {
+      ...app,
+      status: 'vinculada',
+      lastActionAt: currentNow.toISOString(),
+    };
+    const vac = snap.vacancies.find((v) => v.id === app.vacancyId);
+    const updatedVac = vac
+      ? { ...vac, slotsFilled: Math.min(vac.slotsTotal, vac.slotsFilled + 1) }
+      : null;
+
+    void upsertApplication(updatedApp);
+    if (updatedVac) void upsertVacancy(updatedVac);
+
+    setState((prev) => ({
+      ...prev,
+      applications: prev.applications.map((a) => (a.id === applicationId ? updatedApp : a)),
+      vacancies: prev.vacancies.map((v) => (v.id === app.vacancyId && updatedVac ? updatedVac : v)),
+    }));
   };
 
   const createVacancy: AppContextValue['createVacancy'] = (input) => {
@@ -759,36 +755,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       slotsFilled: 0,
       createdAt: currentNow.toISOString(),
     };
-    void upsertVacancy(newVac);
-    setState((prev) => {
-      const nextNotifs = addNotification(prev.notifications, {
-        targetRole: 'admin',
-        title: `Nueva vacante publicada: ${newVac.title}`,
-        body: `Cupos: ${newVac.slotsTotal} · Ventana SLA: ${newVac.slaDays} días.`,
-        deepLink: '/admin/directorio?tab=vacancies',
-      });
-      void upsertNotifications([nextNotifs[0]]);
-      return {
-        ...prev,
-        vacancies: [newVac, ...prev.vacancies],
-        notifications: nextNotifs,
-      };
+    const notif = buildNotification({
+      targetRole: 'admin',
+      title: `Nueva vacante publicada: ${newVac.title}`,
+      body: `Cupos: ${newVac.slotsTotal} · Ventana SLA: ${newVac.slaDays} días.`,
+      deepLink: '/admin/directorio?tab=vacancies',
     });
+
+    void upsertVacancy(newVac);
+    void upsertNotifications([notif]);
+
+    setState((prev) => ({
+      ...prev,
+      vacancies: [newVac, ...prev.vacancies],
+      notifications: [notif, ...prev.notifications],
+    }));
     return newVac;
   };
 
   const updateVacancyStatus = (vacancyId: string, status: Vacancy['status']) => {
-    setState((prev) => {
-      const vac = prev.vacancies.find((v) => v.id === vacancyId);
-      const updatedVac = vac ? { ...vac, status } : null;
-      if (updatedVac) void upsertVacancy(updatedVac);
-      return {
-        ...prev,
-        vacancies: prev.vacancies.map((v) =>
-          v.id === vacancyId && updatedVac ? updatedVac : v
-        ),
-      };
-    });
+    const vac = stateRef.current.vacancies.find((v) => v.id === vacancyId);
+    if (!vac) return;
+    const updatedVac: Vacancy = { ...vac, status };
+    void upsertVacancy(updatedVac);
+
+    setState((prev) => ({
+      ...prev,
+      vacancies: prev.vacancies.map((v) => (v.id === vacancyId ? updatedVac : v)),
+    }));
   };
 
   const importVacanciesFromCsv = (csvText: string): number => {
@@ -801,6 +795,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let count = 0;
     const importedVacancies: Vacancy[] = [];
     const extraCompanies: CompanyProfile[] = [];
+    const existingCompanies = stateRef.current.companies;
 
     const maxIndex = Math.min(lines.length, MAX_CSV_IMPORT_ROWS + 1);
     for (let i = 1; i < maxIndex; i++) {
@@ -817,7 +812,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         CLUSTERS[CLUSTERS.length - 1];
 
       let comp =
-        state.companies.find((c) => c.name.toLowerCase() === empName.toLowerCase()) ??
+        existingCompanies.find((c) => c.name.toLowerCase() === empName.toLowerCase()) ??
         extraCompanies.find((c) => c.name.toLowerCase() === empName.toLowerCase());
 
       if (!comp) {
@@ -830,7 +825,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           contactPhone: '+54 351 400-0000',
           description: `Organización importada desde planilla de Study Córdoba (${cluster.name}).`,
           size: 'Pyme / Clúster',
-          location: 'Córdoba Capital',
+          location: 'Ciudad de Córdoba',
         };
         extraCompanies.push(comp);
       }
@@ -923,7 +918,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setActiveRole,
         setActiveStudentId,
         setActiveCompanyId,
-        toggleWorkflowMode,
         advanceSimulatedDays,
         resetDemo,
         addCustomSkillToCatalog,

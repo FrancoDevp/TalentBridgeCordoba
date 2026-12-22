@@ -13,8 +13,9 @@ import {
 } from 'lucide-react';
 import { TalentBridgeLogo } from '../components/TalentBridgeLogo';
 import { GlobalControls } from '../components/GlobalControls';
-import { CordobaGlobalFlags, HeroArchFrame } from '../components/HeroArchFrame';
+import { HeroArchFrame } from '../components/HeroArchFrame';
 import { useApp } from '../store/AppContext';
+import { useAuth } from '../store/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { UserRole } from '../types/domain';
 
@@ -23,6 +24,7 @@ type LandingSectionId = 'inicio' | 'soluciones' | 'programas' | 'empresas';
 export function LandingPage() {
   const { t } = useI18n();
   const { setActiveRole, clusters } = useApp();
+  const { authEnabled } = useAuth();
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<LandingSectionId>('inicio');
   const [scrolled, setScrolled] = useState(false);
@@ -97,7 +99,9 @@ export function LandingPage() {
   };
 
   const enterRole = (role: UserRole) => {
-    setActiveRole(role);
+    if (!authEnabled) {
+      setActiveRole(role);
+    }
     if (role === 'student') navigate('/estudiante');
     if (role === 'company') navigate('/empresa/candidatos');
     if (role === 'admin') navigate('/admin');
@@ -334,7 +338,7 @@ export function LandingPage() {
           <div className="lg:col-span-6">
             <div className="mx-auto w-full max-w-xl lg:ml-auto lg:mr-0">
               <HeroArchFrame
-                imageSrc="/hero-campus.jpg"
+                imageSrc="/hero-campus.webp"
                 imageAlt="Talent Bridge Córdoba — Ecosistema académico y empresarial"
               />
             </div>

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Bell, CheckCheck } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
-import { useApp } from '../../store/AppContext';
+import { isNotificationForActor, useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import type { UserRole } from '../../types/domain';
 
@@ -11,13 +11,8 @@ export function NotificationsPage({ role }: { role: UserRole }) {
   const { t } = useI18n();
   const navigate = useNavigate();
 
-  const items = state.notifications.filter(
-    (n) =>
-      n.targetRole === role &&
-      (role === 'admin' ||
-        !n.targetEntityId ||
-        (role === 'student' && n.targetEntityId === activeStudent.id) ||
-        (role === 'company' && n.targetEntityId === activeCompany.id))
+  const items = state.notifications.filter((n) =>
+    isNotificationForActor(n, role, activeStudent.id, activeCompany.id)
   );
 
   return (
