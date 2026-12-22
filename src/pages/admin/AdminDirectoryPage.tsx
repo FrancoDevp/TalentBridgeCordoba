@@ -58,27 +58,30 @@ export function AdminDirectoryPage() {
 
   return (
     <PortalLayout role="admin">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+      <div className="space-y-7">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+          <div className="space-y-1">
+            <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
               {t.admin.directoryTitle}
             </h1>
-            <p className="mt-1 text-sm text-text-muted">{t.admin.directorySubtitle}</p>
+            <p className="text-sm text-text-muted">{t.admin.directorySubtitle}</p>
           </div>
           <button
             type="button"
             onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-gold-soft px-3.5 py-2 text-xs font-semibold text-text hover:border-gold cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-surface px-4 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5 text-gold" />
             {t.admin.importCsvBtn}
           </button>
         </div>
 
-        {/* Tabs + Search */}
+        {/* Connected Segmented Tabs + Search */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
+          <div
+            role="tablist"
+            className="inline-flex items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium self-start"
+          >
             {(
               [
                 { key: 'vacancies', label: `${t.admin.tabVacancies} (${state.vacancies.length})` },
@@ -89,11 +92,11 @@ export function AdminDirectoryPage() {
               <button
                 key={item.key}
                 type="button"
+                role="tab"
+                aria-selected={tab === item.key}
                 onClick={() => setParams({ tab: item.key })}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold cursor-pointer ${
-                  tab === item.key
-                    ? 'bg-navy text-navy-fg'
-                    : 'border border-border bg-surface text-text-muted hover:text-text'
+                className={`tabular-nums-clean rounded-md px-3.5 py-1.5 transition-colors duration-200 cursor-pointer ${
+                  tab === item.key ? 'bg-navy text-navy-fg' : 'text-text-muted hover:text-text'
                 }`}
               >
                 {item.label}
@@ -101,29 +104,29 @@ export function AdminDirectoryPage() {
             ))}
           </div>
 
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-80">
             <Search className="h-4 w-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t.common.search}
-              className="w-full rounded-lg border border-border bg-surface pl-9 pr-3 py-2 text-xs text-text"
+              className="w-full rounded-lg border border-border bg-surface pl-9 pr-3 py-2 text-xs text-text focus:border-gold focus:outline-none"
             />
           </div>
         </div>
 
-        {/* Table content */}
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-xs">
+        {/* Precision Editorial Table */}
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           {tab === 'vacancies' && (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-border bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                  <th className="py-3 px-4">Vacante</th>
-                  <th className="py-3 px-4">Empresa / Clúster</th>
-                  <th className="py-3 px-4">Cupos</th>
-                  <th className="py-3 px-4">Modalidad</th>
-                  <th className="py-3 px-4">Estado</th>
+                <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
+                  <th className="py-3.5 px-4">Vacante</th>
+                  <th className="py-3.5 px-4">Empresa y clúster</th>
+                  <th className="py-3.5 px-4">Cupos</th>
+                  <th className="py-3.5 px-4">Modalidad</th>
+                  <th className="py-3.5 px-4">Estado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -131,28 +134,28 @@ export function AdminDirectoryPage() {
                   const comp = state.companies.find((c) => c.id === v.companyId);
                   const cl = clusters.find((x) => x.id === v.clusterId);
                   return (
-                    <tr key={v.id} className="hover:bg-surface-subtle/60">
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-text">{v.title}</p>
-                        <p className="text-[11px] text-text-muted">{t.programs[v.programType]}</p>
+                    <tr key={v.id} className="hover:bg-surface-subtle/60 transition-colors duration-150">
+                      <td className="py-3.5 px-4">
+                        <p className="font-medium text-text text-sm">{v.title}</p>
+                        <p className="text-xs text-text-muted">{t.programs[v.programType]}</p>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <p className="font-medium text-text">{comp?.name}</p>
-                        <p className="text-[11px] text-gold">{cl?.name}</p>
+                        <p className="text-xs text-gold">{cl?.name}</p>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-text">
+                      <td className="tabular-nums-clean py-3.5 px-4 font-medium text-text">
                         {v.slotsFilled}/{v.slotsTotal}
                       </td>
-                      <td className="py-3 px-4 text-text-muted">
+                      <td className="tabular-nums-clean py-3.5 px-4 text-text-muted">
                         {t.modalities[v.modality]} · {v.hoursPerWeek} h
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <span
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                          className={`rounded-md border px-2.5 py-0.5 text-xs font-medium ${
                             v.status === 'active'
-                              ? 'border-success/25 bg-success-soft text-success'
+                              ? 'border-success/20 bg-success-soft text-success'
                               : v.status === 'paused'
-                              ? 'border-warn/25 bg-warn-soft text-warn'
+                              ? 'border-warn/20 bg-warn-soft text-warn'
                               : 'border-border bg-surface-subtle text-text-muted'
                           }`}
                         >
@@ -173,11 +176,11 @@ export function AdminDirectoryPage() {
           {tab === 'companies' && (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-border bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                  <th className="py-3 px-4">Empresa</th>
-                  <th className="py-3 px-4">Clúster</th>
-                  <th className="py-3 px-4">Contacto</th>
-                  <th className="py-3 px-4">Vacantes</th>
+                <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
+                  <th className="py-3.5 px-4">Empresa</th>
+                  <th className="py-3.5 px-4">Clúster</th>
+                  <th className="py-3.5 px-4">Contacto</th>
+                  <th className="py-3.5 px-4">Vacantes</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -185,13 +188,15 @@ export function AdminDirectoryPage() {
                   const cl = clusters.find((x) => x.id === c.clusterId);
                   const vacCount = state.vacancies.filter((v) => v.companyId === c.id).length;
                   return (
-                    <tr key={c.id} className="hover:bg-surface-subtle/60">
-                      <td className="py-3 px-4 font-semibold text-text">{c.name}</td>
-                      <td className="py-3 px-4 text-gold font-medium">{cl?.name}</td>
-                      <td className="py-3 px-4 text-text-muted">
+                    <tr key={c.id} className="hover:bg-surface-subtle/60 transition-colors duration-150">
+                      <td className="py-3.5 px-4 font-medium text-text text-sm">{c.name}</td>
+                      <td className="py-3.5 px-4 text-gold font-medium">{cl?.name}</td>
+                      <td className="py-3.5 px-4 text-text-muted">
                         {c.contactName} · {c.contactEmail}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-text">{vacCount}</td>
+                      <td className="tabular-nums-clean py-3.5 px-4 font-medium text-text">
+                        {vacCount}
+                      </td>
                     </tr>
                   );
                 })}
@@ -202,50 +207,44 @@ export function AdminDirectoryPage() {
           {tab === 'students' && (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-border bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                  <th className="py-3 px-4">Estudiante</th>
-                  <th className="py-3 px-4">Carrera y Universidad</th>
-                  <th className="py-3 px-4">Top Habilidades (1–10)</th>
-                  <th className="py-3 px-4">Estado</th>
+                <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
+                  <th className="py-3.5 px-4">Estudiante</th>
+                  <th className="py-3.5 px-4">Carrera y universidad</th>
+                  <th className="py-3.5 px-4">Top habilidades (1–10)</th>
+                  <th className="py-3.5 px-4">Estado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredStudents.map((s) => {
                   const uni = universities.find((u) => u.id === s.universityId);
                   return (
-                    <tr key={s.id} className="hover:bg-surface-subtle/60">
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-text">
+                    <tr key={s.id} className="hover:bg-surface-subtle/60 transition-colors duration-150">
+                      <td className="py-3.5 px-4">
+                        <p className="font-medium text-text text-sm">
                           {s.firstName} {s.lastName}
                         </p>
-                        <p className="text-[11px] text-text-muted">
+                        <p className="text-xs text-text-muted">
                           {s.country} · {s.email}
                         </p>
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <p className="text-text font-medium">{s.career}</p>
-                        <p className="text-[11px] text-text-muted">
+                        <p className="text-xs text-text-muted">
                           {uni?.shortName ?? s.universityOther}
                         </p>
                       </td>
-                      <td className="py-3 px-4">
-                        <div className="flex flex-wrap gap-1">
-                          {s.skills.slice(0, 3).map((sk) => (
-                            <span
-                              key={sk.slug}
-                              className="rounded border border-border bg-surface-subtle px-1.5 py-0.5 text-[10.5px]"
-                            >
-                              {sk.displayName} {sk.level}/10
-                            </span>
-                          ))}
-                        </div>
+                      <td className="tabular-nums-clean py-3.5 px-4 text-text-muted">
+                        {s.skills
+                          .slice(0, 3)
+                          .map((sk) => `${sk.displayName} ${sk.level}/10`)
+                          .join(' · ')}
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          className={`rounded-md border px-2.5 py-0.5 text-xs font-medium ${
                             s.profileStatus === 'validated'
-                              ? 'bg-success-soft text-success'
-                              : 'bg-warn-soft text-warn'
+                              ? 'border-success/20 bg-success-soft text-success'
+                              : 'border-warn/20 bg-warn-soft text-warn'
                           }`}
                         >
                           {s.profileStatus === 'validated' ? 'Validado' : 'Pendiente'}
@@ -260,12 +259,16 @@ export function AdminDirectoryPage() {
         </div>
       </div>
 
-      {/* CSV Importer Modal (secondary action, not replacing Directory) */}
+      {/* CSV Importer Modal */}
       {importOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h2 className="font-academic text-xl font-bold text-text">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="font-academic text-xl font-medium text-text">
                 {t.admin.importCsvBtn}
               </h2>
               <button
@@ -283,10 +286,10 @@ export function AdminDirectoryPage() {
               rows={7}
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface-subtle p-3 font-mono text-[11px] text-text"
+              className="w-full rounded-xl border border-border bg-surface-subtle p-3 font-mono text-xs text-text"
             />
             {importMsg && (
-              <p className="rounded-lg bg-success-soft px-3 py-2 text-xs font-semibold text-success">
+              <p className="rounded-lg bg-success-soft px-3 py-2 text-xs font-medium text-success">
                 {importMsg}
               </p>
             )}
@@ -294,14 +297,14 @@ export function AdminDirectoryPage() {
               <button
                 type="button"
                 onClick={() => setImportOpen(false)}
-                className="rounded-lg border border-border px-4 py-2 text-xs font-semibold text-text cursor-pointer"
+                className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-text cursor-pointer"
               >
                 {t.company.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleImport}
-                className="rounded-lg bg-navy px-5 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                className="rounded-lg bg-navy px-5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover cursor-pointer"
               >
                 Importar y normalizar
               </button>

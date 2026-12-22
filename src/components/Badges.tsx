@@ -9,19 +9,19 @@ export function MatchBadge({
   label: MatchResult['label'];
 }) {
   const { t } = useI18n();
-  const styles =
+  const tone =
     label === 'strong'
-      ? 'bg-success-soft text-success border-success/25'
+      ? 'text-success bg-success-soft border-success/20'
       : label === 'low_gap'
-      ? 'bg-warn-soft text-warn border-warn/25'
-      : 'bg-surface-subtle text-text-muted border-border';
+      ? 'text-warn bg-warn-soft border-warn/20'
+      : 'text-text-muted bg-surface-subtle border-border';
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${styles}`}
+      className={`tabular-nums-clean inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tone}`}
     >
-      <span>{score}%</span>
-      <span className="opacity-60">·</span>
+      <strong className="font-semibold">{score}%</strong>
+      <span className="opacity-50">·</span>
       <span>{t.matchLabels[label]}</span>
     </span>
   );
@@ -31,7 +31,7 @@ export function StatusBadge({ status }: { status: ApplicationStatus }) {
   const { t } = useI18n();
   let tone = 'bg-surface-subtle text-text-muted border-border';
   if (status === 'vinculada' || status === 'entrevista_agendada') {
-    tone = 'bg-success-soft text-success border-success/25';
+    tone = 'bg-success-soft text-success border-success/20';
   } else if (status === 'interes_empresa' || status === 'enviada_empresa') {
     tone = 'bg-gold-soft text-gold border-gold-border';
   } else if (
@@ -39,18 +39,18 @@ export function StatusBadge({ status }: { status: ApplicationStatus }) {
     status === 'micro_prueba_solicitada' ||
     status === 'ajuste_solicitado'
   ) {
-    tone = 'bg-warn-soft text-warn border-warn/25';
+    tone = 'bg-warn-soft text-warn border-warn/20';
   } else if (
     status === 'descartada_empresa' ||
     status === 'rechazada_coord' ||
     status === 'feedback_enviado'
   ) {
-    tone = 'bg-danger-soft text-danger border-danger/25';
+    tone = 'bg-danger-soft text-danger border-danger/20';
   }
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${tone}`}
+      className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tone}`}
     >
       {t.statuses[status]}
     </span>
@@ -68,19 +68,19 @@ export function SkillBarCompare({ item }: { item: SkillComparison }) {
       ? 'bg-gold'
       : 'bg-danger';
 
-  const deltaBadge =
+  const deltaLabel =
     item.studentLevel === 0
       ? '0/10'
       : item.delta >= 0
       ? `+${item.delta}`
       : `${item.delta}`;
 
-  const deltaStyle =
+  const deltaTone =
     item.status === 'met'
-      ? 'text-success bg-success-soft'
+      ? 'text-success'
       : item.status === 'low_gap'
-      ? 'text-warn bg-warn-soft'
-      : 'text-danger bg-danger-soft';
+      ? 'text-warn'
+      : 'text-danger';
 
   return (
     <div className="space-y-1.5">
@@ -88,34 +88,29 @@ export function SkillBarCompare({ item }: { item: SkillComparison }) {
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-medium text-text truncate">{item.displayName}</span>
           {item.priority === 'key' && (
-            <span className="rounded bg-gold-soft px-1.5 py-0.5 text-[10px] font-semibold text-gold">
-              Clave
-            </span>
+            <span className="text-[11px] font-medium text-gold">Clave</span>
           )}
         </div>
-        <div className="flex items-center gap-2 shrink-0 text-[11px]">
+        <div className="tabular-nums-clean flex items-center gap-2 shrink-0 text-xs">
           <span className="text-text-muted">
-            Req: <strong className="text-text">{item.requiredLevel}/10</strong>
+            Pedido <strong className="font-medium text-text">{item.requiredLevel}/10</strong>
           </span>
-          <span className="text-text-muted">·</span>
+          <span className="text-border-strong">·</span>
           <span className="text-text-muted">
-            Nivel: <strong className="text-text">{item.studentLevel}/10</strong>
+            Tiene <strong className="font-medium text-text">{item.studentLevel}/10</strong>
           </span>
-          <span className={`rounded px-1.5 py-0.5 font-semibold ${deltaStyle}`}>
-            {deltaBadge}
-          </span>
+          <span className={`font-semibold w-9 text-right ${deltaTone}`}>{deltaLabel}</span>
         </div>
       </div>
 
-      {/* 1-10 visual comparison bar with target marker */}
-      <div className="relative h-2.5 w-full rounded-full bg-surface-subtle border border-border overflow-visible">
+      {/* Precision 1-10 visual track with target marker */}
+      <div className="relative h-2 w-full rounded-full bg-surface-subtle border border-border overflow-visible">
         <div
-          className={`h-full rounded-full transition-all ${barColor}`}
+          className={`h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${barColor}`}
           style={{ width: `${stuPct}%` }}
         />
-        {/* Required target tick */}
         <div
-          className="absolute -top-0.5 h-3.5 w-0.5 bg-text rounded-full"
+          className="absolute -top-1 h-4 w-0.5 bg-text rounded-full"
           style={{ left: `${reqPct}%` }}
           title={`Pedido: ${item.requiredLevel}/10`}
         />

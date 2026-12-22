@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
   Building2,
   Calendar,
   CheckCircle2,
   Clock,
   Globe,
   MapPin,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
@@ -50,196 +50,208 @@ export function StudentOpportunitiesPage() {
 
   return (
     <PortalLayout role="student">
-      <div className="space-y-6">
-        {/* Clean header */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+      <div className="space-y-8">
+        {/* Clean workspace header */}
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
               {t.student.oppsTitle}
             </h1>
-            <p className="mt-1 text-sm text-text-muted">{t.student.oppsSubtitle}</p>
+            <p className="text-sm text-text-muted max-w-[60ch]">{t.student.oppsSubtitle}</p>
           </div>
           <Link
             to="/onboarding"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-gold-soft px-3.5 py-2 text-xs font-semibold text-text hover:border-gold self-start"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-text underline decoration-gold-border underline-offset-4 hover:text-gold hover:decoration-gold transition-colors duration-200 self-start"
           >
-            <Sparkles className="h-3.5 w-3.5 text-gold" />
-            {t.studentNav.onboardingBtn}
+            <span>{t.studentNav.onboardingBtn}</span>
+            <ArrowRight className="h-4 w-4 text-gold" />
           </Link>
         </div>
 
-        {/* Calibrated Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              { key: 'all', label: `${t.student.filterAll} (${counts.all})` },
-              { key: 'strong', label: `${t.matchLabels.strong} (${counts.strong})` },
-              { key: 'low_gap', label: `${t.matchLabels.low_gap} (${counts.low_gap})` },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setFilterLabel(f.key)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                filterLabel === f.key
-                  ? 'border-navy bg-navy text-navy-fg'
-                  : 'border-border bg-surface text-text-muted hover:border-gold hover:text-text'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+        {/* Connected Segmented Filter Control (replaces pill wall) */}
+        <div className="flex items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filtro de afinidad"
+            className="inline-flex items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
+          >
+            {(
+              [
+                { key: 'all', label: `${t.student.filterAll} (${counts.all})` },
+                { key: 'strong', label: `${t.matchLabels.strong} (${counts.strong})` },
+                { key: 'low_gap', label: `${t.matchLabels.low_gap} (${counts.low_gap})` },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={filterLabel === f.key}
+                onClick={() => setFilterLabel(f.key)}
+                className={`tabular-nums-clean rounded-md px-3.5 py-1.5 transition-colors duration-200 cursor-pointer ${
+                  filterLabel === f.key
+                    ? 'bg-navy text-navy-fg'
+                    : 'text-text-muted hover:text-text'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Opportunity Cards Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* Clean 2-Column Editorial Grid */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {visible.map(({ vacancy, company, cluster, match, application }) => (
-            <div
+            <article
               key={vacancy.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 shadow-xs hover:border-gold-border transition-colors"
+              className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 hover:border-gold-border transition-colors duration-200"
             >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-semibold text-gold">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-gold truncate">
                       {cluster?.name ?? vacancy.area}
-                    </span>
-                    <h2 className="mt-0.5 font-academic text-lg font-bold text-text">
+                    </p>
+                    <h2 className="mt-1 font-academic text-lg font-medium text-text leading-snug">
                       {vacancy.title}
                     </h2>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">
-                      <Building2 className="h-3.5 w-3.5" />
-                      <span>{company?.name}</span>
-                      <span>·</span>
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
+                      <Building2 className="h-3.5 w-3.5 shrink-0" />
+                      <span className="font-medium text-text">{company?.name}</span>
+                      <span aria-hidden="true">·</span>
                       <span>{t.programs[vacancy.programType]}</span>
                     </p>
                   </div>
                   <MatchBadge score={match.score} label={match.label} />
                 </div>
 
-                <p className="text-xs leading-relaxed text-text-muted line-clamp-2">
+                <p className="text-sm leading-relaxed text-text-muted line-clamp-2 max-w-[60ch]">
                   {vacancy.description}
                 </p>
 
-                {/* Meta row */}
-                <div className="flex flex-wrap items-center gap-3 text-[11px] text-text-muted">
-                  <span className="inline-flex items-center gap-1">
+                {/* Clean inline metadata row */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
+                  <span className="inline-flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-gold" />
                     {t.modalities[vacancy.modality]}
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className="tabular-nums-clean inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5 text-gold" />
                     {vacancy.hoursPerWeek} h/sem
                   </span>
-                  <span className="inline-flex items-center gap-1">
+                  <span className="tabular-nums-clean inline-flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-gold" />
                     {vacancy.startDate} → {vacancy.endDate}
                   </span>
                 </div>
 
-                {/* Compact non-repetitive skill summary pills */}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {match.skillComparisons.slice(0, 4).map((sc) => (
-                    <span
-                      key={sc.slug}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                        sc.status === 'met'
-                          ? 'border-success/25 bg-success-soft text-success'
-                          : sc.status === 'low_gap'
-                          ? 'border-warn/25 bg-warn-soft text-warn'
-                          : 'border-border bg-surface-subtle text-text-muted'
-                      }`}
-                    >
-                      <span>{sc.status === 'met' ? '✓' : '△'}</span>
-                      <span>{sc.displayName}</span>
-                      <span className="opacity-75">
-                        ({sc.studentLevel}/{sc.requiredLevel})
+                {/* Clean typographic skill summary (no cluttered pill walls) */}
+                <div className="border-t border-border pt-3 text-xs text-text-muted leading-6">
+                  {match.skillComparisons.slice(0, 4).map((sc, i) => (
+                    <span key={sc.slug} className="inline-flex items-center">
+                      <span
+                        className={
+                          sc.status === 'met'
+                            ? 'text-success font-medium'
+                            : sc.status === 'low_gap'
+                            ? 'text-warn font-medium'
+                            : 'text-text-muted'
+                        }
+                      >
+                        {sc.status === 'met' ? '✓' : '△'} {sc.displayName}{' '}
+                        <span className="tabular-nums-clean opacity-80">
+                          {sc.studentLevel}/{sc.requiredLevel}
+                        </span>
                       </span>
+                      {i < Math.min(3, match.skillComparisons.length - 1) && (
+                        <span aria-hidden="true" className="mx-2 text-border-strong">
+                          ·
+                        </span>
+                      )}
                     </span>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-border pt-3.5">
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
                 <button
                   type="button"
                   onClick={() => setSelected({ vacancy, match })}
-                  className="text-xs font-semibold text-navy hover:text-gold cursor-pointer"
+                  className="group inline-flex items-center gap-1 text-xs font-medium text-text hover:text-gold transition-colors duration-200 cursor-pointer"
                 >
-                  {t.student.viewDetails}
+                  <span>{t.student.viewDetails}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-gold transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
 
                 {application ? (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-success-soft px-3 py-1.5 text-xs font-semibold text-success">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success">
+                    <CheckCircle2 className="h-4 w-4" />
                     {t.student.alreadyApplied}
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => applyToVacancy(activeStudent.id, vacancy.id)}
-                    className="rounded-lg bg-navy px-4 py-1.5 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                    className="rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                   >
                     {t.student.applyOneClick}
                   </button>
                 )}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
 
-      {/* Clean Slide-over Opportunity Detail Drawer (ZERO repeated skill lists) */}
+      {/* Clean Slide-over Opportunity Detail Drawer (hairline dividers, no nested boxes) */}
       {selected && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]">
-          <div className="relative h-full w-full max-w-lg overflow-y-auto border-l border-border bg-surface p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
-              <div>
-                <p className="text-xs font-semibold text-gold">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative h-full w-full max-w-lg overflow-y-auto border-l border-border bg-surface p-6 pb-16 shadow-2xl space-y-6"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-5">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-gold">
                   {state.companies.find((c) => c.id === selected.vacancy.companyId)?.name}
                 </p>
-                <h2 className="mt-0.5 font-academic text-xl font-bold text-text">
+                <h2 className="font-academic text-xl font-medium text-text">
                   {selected.vacancy.title}
                 </h2>
-                <div className="mt-2">
+                <div className="pt-1.5">
                   <MatchBadge score={selected.match.score} label={selected.match.label} />
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-lg p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text cursor-pointer"
+                className="rounded-lg p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text transition-colors duration-200 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-5 space-y-6">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                  {t.student.roleSummary}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-text">
+            <div className="space-y-6">
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-text-muted">{t.student.roleSummary}</h3>
+                <p className="text-sm leading-relaxed text-text max-w-[58ch]">
                   {selected.vacancy.description}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-gold-border bg-gold-soft p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gold">
-                  {t.student.firstWeek}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-text">
+              <div className="border-l-2 border-gold pl-4 space-y-1">
+                <h3 className="text-xs font-medium text-gold">{t.student.firstWeek}</h3>
+                <p className="text-sm leading-relaxed text-text">
                   {selected.vacancy.firstWeekTasks}
                 </p>
               </div>
 
               {/* Single clean visual comparison block */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                  {t.student.requestedVsYou}
-                </h3>
-                <div className="mt-3 space-y-3.5">
+              <div className="border-t border-border pt-5 space-y-4">
+                <h3 className="text-xs font-medium text-text-muted">{t.student.requestedVsYou}</h3>
+                <div className="space-y-3.5">
                   {selected.match.skillComparisons.map((item) => (
                     <SkillBarCompare key={item.slug} item={item} />
                   ))}
@@ -247,42 +259,36 @@ export function StudentOpportunitiesPage() {
               </div>
 
               {/* Conditions & Languages */}
-              <div className="rounded-xl border border-border bg-surface-subtle p-4 space-y-2 text-xs">
-                <h3 className="font-bold uppercase tracking-wider text-text-muted">
-                  {t.student.requirements}
-                </h3>
-                <div className="flex flex-wrap gap-3 text-text">
-                  <span>{t.modalities[selected.vacancy.modality]}</span>
-                  <span>·</span>
-                  <span>{selected.vacancy.hoursPerWeek} h/sem</span>
-                  <span>·</span>
-                  <span>
-                    {selected.vacancy.startDate} → {selected.vacancy.endDate}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2 pt-1">
+              <div className="border-t border-border pt-5 space-y-2.5 text-sm">
+                <h3 className="text-xs font-medium text-text-muted">{t.student.requirements}</h3>
+                <p className="tabular-nums-clean text-xs text-text">
+                  {t.modalities[selected.vacancy.modality]} · {selected.vacancy.hoursPerWeek} h/sem
+                  {' · '}
+                  {selected.vacancy.startDate} → {selected.vacancy.endDate}
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
                   {selected.match.languagesMet.map((l) => (
                     <span
                       key={l.language}
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                        l.met ? 'bg-success-soft text-success' : 'bg-warn-soft text-warn'
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                        l.met ? 'text-success' : 'text-warn'
                       }`}
                     >
-                      <Globe className="h-3 w-3" />
+                      <Globe className="h-3.5 w-3.5" />
                       {l.language} {l.minLevel} ({l.studentLevel ?? '—'})
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* CTA */}
-              <div className="pt-2">
+              {/* Single Primary CTA */}
+              <div className="border-t border-border pt-5">
                 {state.applications.some(
                   (a) => a.studentId === activeStudent.id && a.vacancyId === selected.vacancy.id
                 ) ? (
-                  <div className="rounded-lg bg-success-soft p-3 text-center text-xs font-semibold text-success">
+                  <p className="text-center text-sm font-medium text-success">
                     ✓ {t.student.alreadyApplied}
-                  </div>
+                  </p>
                 ) : (
                   <button
                     type="button"
@@ -290,7 +296,7 @@ export function StudentOpportunitiesPage() {
                       applyToVacancy(activeStudent.id, selected.vacancy.id);
                       setSelected(null);
                     }}
-                    className="w-full rounded-lg bg-navy py-3 text-sm font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                    className="w-full rounded-lg bg-navy py-3 text-sm font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                   >
                     {t.student.applyOneClick}
                   </button>

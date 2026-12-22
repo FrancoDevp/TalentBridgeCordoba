@@ -45,7 +45,6 @@ export function AdminInboxPage() {
     (a) => a.status === 'interes_empresa' || a.status === 'descartada_empresa'
   ).length;
 
-  // Modals for Lisandro's quick actions
   const [fixModalAppId, setFixModalAppId] = useState<string | null>(null);
   const [fixNote, setFixNote] = useState('');
 
@@ -64,20 +63,20 @@ export function AdminInboxPage() {
 
   return (
     <PortalLayout role="admin">
-      <div className="space-y-6">
+      <div className="space-y-8">
         {/* Clean Header + Workflow Switch */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
               {t.admin.inboxTitle}
             </h1>
-            <p className="mt-1 text-sm text-text-muted">{t.admin.inboxSubtitle}</p>
+            <p className="text-sm text-text-muted max-w-[62ch]">{t.admin.inboxSubtitle}</p>
           </div>
 
           <button
             type="button"
             onClick={toggleWorkflowMode}
-            className="inline-flex items-center gap-2 rounded-lg border border-gold-border bg-gold-soft px-3.5 py-2 text-xs font-semibold text-text hover:border-gold cursor-pointer self-start"
+            className="inline-flex items-center gap-2 rounded-lg border border-gold-border bg-surface px-3.5 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer self-start"
           >
             {isV1 ? (
               <ToggleLeft className="h-4 w-4 text-gold" />
@@ -88,64 +87,70 @@ export function AdminInboxPage() {
           </button>
         </div>
 
-        {/* ONLY 3 Compact Actionable Counters above the fold */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-gold-border bg-surface p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-text-muted">{t.admin.kpiToValidate}</p>
-              <p className="mt-1 font-academic text-3xl font-bold text-text">
+        {/* Unified 3-column hairline metric strip (replaces 3 boxed cards) */}
+        <div className="grid grid-cols-1 gap-y-4 border-b border-border pb-6 sm:grid-cols-3 sm:divide-x sm:divide-border">
+          <div className="sm:pr-6">
+            <p className="text-xs font-medium text-text-muted">{t.admin.kpiToValidate}</p>
+            <div className="mt-1 flex items-baseline gap-2.5">
+              <span className="font-academic tabular-nums-clean text-3xl font-medium text-text">
                 {pendingValidations.length}
-              </p>
+              </span>
+              <span className="text-xs font-medium text-gold">
+                {isV1 ? 'Modo V1 activo' : 'Omitido en V2'}
+              </span>
             </div>
-            <span className="rounded-lg bg-gold-soft px-2.5 py-1 text-xs font-bold text-gold">
-              {isV1 ? 'Activo' : 'V2 Omitido'}
-            </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-text-muted">{t.admin.kpiCompanyReplies}</p>
-              <p className="mt-1 font-academic text-3xl font-bold text-text">
+          <div className="sm:px-6">
+            <p className="text-xs font-medium text-text-muted">{t.admin.kpiCompanyReplies}</p>
+            <div className="mt-1 flex items-baseline gap-2.5">
+              <span className="font-academic tabular-nums-clean text-3xl font-medium text-text">
                 {companyReplies.length}
-              </p>
+              </span>
+              <span className="text-xs text-text-muted">OK y descartes</span>
             </div>
-            <span className="rounded-lg bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-text-muted">
-              OK / Desc.
-            </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-4 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-text-muted">{t.admin.kpiReadyAction}</p>
-              <p className="mt-1 font-academic text-3xl font-bold text-gold">{readyActionCount}</p>
+          <div className="sm:pl-6">
+            <p className="text-xs font-medium text-text-muted">{t.admin.kpiReadyAction}</p>
+            <div className="mt-1 flex items-baseline gap-2.5">
+              <span className="font-academic tabular-nums-clean text-3xl font-medium text-gold">
+                {readyActionCount}
+              </span>
+              <span className="text-xs text-warn font-medium">Requieren acción</span>
             </div>
-            <span className="rounded-lg bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn">
-              Pendiente
-            </span>
           </div>
         </div>
 
-        {/* Section Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-          <div className="flex items-center gap-2">
+        {/* Connected Segmented Tabs + Bulk Action */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Cola operativa"
+            className="inline-flex items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'validation'}
               onClick={() => setParams({ tab: 'validation' })}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`tabular-nums-clean rounded-md px-4 py-1.5 transition-colors duration-200 cursor-pointer ${
                 activeTab === 'validation'
                   ? 'bg-navy text-navy-fg'
-                  : 'border border-border bg-surface text-text-muted hover:text-text'
+                  : 'text-text-muted hover:text-text'
               }`}
             >
               {t.admin.tabValidation} ({pendingValidations.length})
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'responses'}
               onClick={() => setParams({ tab: 'responses' })}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`tabular-nums-clean rounded-md px-4 py-1.5 transition-colors duration-200 cursor-pointer ${
                 activeTab === 'responses'
                   ? 'bg-navy text-navy-fg'
-                  : 'border border-border bg-surface text-text-muted hover:text-text'
+                  : 'text-text-muted hover:text-text'
               }`}
             >
               {t.admin.tabResponses} ({companyReplies.length})
@@ -156,7 +161,7 @@ export function AdminInboxPage() {
             <button
               type="button"
               onClick={validateAllPending}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-gold-soft px-3.5 py-2 text-xs font-semibold text-text hover:border-gold cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-surface px-4 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
             >
               <CheckCheck className="h-4 w-4 text-gold" />
               {t.admin.approveAll} ({pendingValidations.length})
@@ -164,198 +169,191 @@ export function AdminInboxPage() {
           )}
         </div>
 
-        {/* TAB 1: Validation Queue */}
+        {/* TAB 1: Validation Queue (hairline-separated list) */}
         {activeTab === 'validation' && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {!isV1 && (
-              <div className="rounded-xl border border-success/30 bg-success-soft p-4 text-xs text-success font-medium">
+              <div className="border-l-2 border-success pl-4 py-1 text-xs text-success font-medium">
                 Modo V2 Directo activo: las nuevas postulaciones se envían automáticamente a la empresa sin validación previa de Coordinación.
               </div>
             )}
 
             {pendingValidations.length === 0 ? (
-              <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
-                {t.common.noItems}
-              </div>
+              <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
             ) : (
-              pendingValidations.map((app) => {
-                const student = state.students.find((s) => s.id === app.studentId);
-                const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
-                const company = state.companies.find((c) => c.id === vacancy?.companyId);
-                if (!student || !vacancy) return null;
-                const match = calculateMatch(student, vacancy);
-                const uni = universities.find((u) => u.id === student.universityId);
+              <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+                {pendingValidations.map((app) => {
+                  const student = state.students.find((s) => s.id === app.studentId);
+                  const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
+                  const company = state.companies.find((c) => c.id === vacancy?.companyId);
+                  if (!student || !vacancy) return null;
+                  const match = calculateMatch(student, vacancy);
+                  const uni = universities.find((u) => u.id === student.universityId);
 
-                return (
-                  <div
-                    key={app.id}
-                    className="rounded-xl border border-border bg-surface p-5 shadow-xs space-y-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-semibold text-gold">
-                          {company?.name} · {vacancy.title}
-                        </p>
-                        <h2 className="mt-0.5 font-academic text-lg font-bold text-text">
-                          {student.firstName} {student.lastName}{' '}
-                          <span className="font-sans text-xs font-normal text-text-muted">
-                            ({student.country})
+                  return (
+                    <article key={app.id} className="p-6 space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-gold">
+                            {company?.name} · {vacancy.title}
+                          </p>
+                          <h2 className="font-academic text-lg font-medium text-text">
+                            {student.firstName} {student.lastName}{' '}
+                            <span className="font-sans text-xs font-normal text-text-muted">
+                              ({student.country})
+                            </span>
+                          </h2>
+                          <p className="text-xs text-text-muted">
+                            {student.career} · {uni?.shortName ?? student.universityOther} · CV:{' '}
+                            <strong className="font-medium text-text">{student.cvFilename}</strong>
+                          </p>
+                        </div>
+                        <MatchBadge score={match.score} label={match.label} />
+                      </div>
+
+                      {/* Clean typographic skills list */}
+                      <p className="tabular-nums-clean text-xs leading-6 text-text">
+                        {student.skills.map((s, idx) => (
+                          <span key={s.slug}>
+                            {s.displayName}{' '}
+                            <strong className="font-medium text-gold">{s.level}/10</strong>
+                            {idx < student.skills.length - 1 && (
+                              <span aria-hidden="true" className="mx-2 text-border-strong">·</span>
+                            )}
                           </span>
-                        </h2>
-                        <p className="text-xs text-text-muted">
-                          {student.career} · {uni?.shortName ?? student.universityOther} · CV:{' '}
-                          <strong className="text-text">{student.cvFilename}</strong>
-                        </p>
-                      </div>
-                      <MatchBadge score={match.score} label={match.label} />
-                    </div>
+                        ))}
+                      </p>
 
-                    {/* Skills snapshot */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {student.skills.map((s) => (
-                        <span
-                          key={s.slug}
-                          className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text"
-                        >
-                          {s.displayName}: <strong className="text-gold">{s.level}/10</strong>
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                        <span className="text-xs text-success font-medium">
+                          ✓ Consentimiento de datos aceptado (visible completo para empresa)
                         </span>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5">
-                      <span className="text-[11px] text-success font-medium">
-                        ✓ Consentimiento de datos aceptado (visible completo para empresa)
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFixModalAppId(app.id);
-                            setFixNote('');
-                          }}
-                          className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text-muted hover:border-warn hover:text-warn cursor-pointer"
-                        >
-                          {t.admin.requestFix}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => validateApplication(app.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-1.5 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
-                          {t.admin.validateAndSend}
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFixModalAppId(app.id);
+                              setFixNote('');
+                            }}
+                            className="text-xs font-medium text-text-muted hover:text-warn transition-colors duration-200 cursor-pointer"
+                          >
+                            {t.admin.requestFix}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => validateApplication(app.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
+                            {t.admin.validateAndSend}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })
+                    </article>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
 
-        {/* TAB 2: Company Responses (Relay Feedback / Schedule Interviews) */}
+        {/* TAB 2: Company Responses (hairline-separated list) */}
         {activeTab === 'responses' && (
-          <div className="space-y-3">
+          <div>
             {companyReplies.length === 0 ? (
-              <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
-                {t.common.noItems}
-              </div>
+              <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
             ) : (
-              companyReplies.map((app) => {
-                const student = state.students.find((s) => s.id === app.studentId);
-                const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
-                const company = state.companies.find((c) => c.id === vacancy?.companyId);
-                if (!student || !vacancy) return null;
+              <div className="divide-y divide-border rounded-xl border border-border bg-surface">
+                {companyReplies.map((app) => {
+                  const student = state.students.find((s) => s.id === app.studentId);
+                  const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
+                  const company = state.companies.find((c) => c.id === vacancy?.companyId);
+                  if (!student || !vacancy) return null;
 
-                return (
-                  <div
-                    key={app.id}
-                    className="rounded-xl border border-border bg-surface p-5 shadow-xs space-y-3.5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-semibold text-gold">
-                          {company?.name} · {vacancy.title}
-                        </p>
-                        <h2 className="mt-0.5 font-academic text-lg font-bold text-text">
-                          {student.firstName} {student.lastName}
-                        </h2>
-                        <p className="text-xs text-text-muted">
-                          {student.email} · {student.phone}
-                        </p>
+                  return (
+                    <article key={app.id} className="p-6 space-y-4">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-gold">
+                            {company?.name} · {vacancy.title}
+                          </p>
+                          <h2 className="font-academic text-lg font-medium text-text">
+                            {student.firstName} {student.lastName}
+                          </h2>
+                          <p className="tabular-nums-clean text-xs text-text-muted">
+                            {student.email} · {student.phone}
+                          </p>
+                        </div>
+                        <StatusBadge status={app.status} />
                       </div>
-                      <StatusBadge status={app.status} />
-                    </div>
 
-                    {app.companyFeedbackText && (
-                      <div className="rounded-xl border border-border bg-surface-subtle p-3.5 space-y-1.5">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                          <MessageSquareText className="h-3.5 w-3.5 text-gold" />
-                          Feedback de {company?.name}
-                        </p>
-                        {app.feedbackReasons.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {app.feedbackReasons.map((r) => (
-                              <span
-                                key={r}
-                                className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-text"
-                              >
-                                {(t.feedbackPositive as Record<string, string>)[r] ||
-                                  (t.feedbackNegative as Record<string, string>)[r] ||
-                                  r}
-                              </span>
-                            ))}
-                          </div>
+                      {app.companyFeedbackText && (
+                        <div className="border-l-2 border-gold pl-4 space-y-1.5">
+                          <p className="text-xs font-medium text-gold flex items-center gap-1.5">
+                            <MessageSquareText className="h-3.5 w-3.5" />
+                            Feedback de {company?.name}
+                          </p>
+                          {app.feedbackReasons.length > 0 && (
+                            <p className="text-xs font-medium text-text">
+                              {app.feedbackReasons
+                                .map(
+                                  (r) =>
+                                    (t.feedbackPositive as Record<string, string>)[r] ||
+                                    (t.feedbackNegative as Record<string, string>)[r] ||
+                                    r
+                                )
+                                .join(' · ')}
+                            </p>
+                          )}
+                          <p className="text-sm leading-relaxed text-text-muted max-w-[62ch]">
+                            {app.companyFeedbackText}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+                        {app.status === 'interes_empresa' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInterviewModalAppId(app.id);
+                              setInterviewNote(app.companyFeedbackText ?? '');
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
+                          >
+                            <Calendar className="h-3.5 w-3.5 text-gold" />
+                            {t.admin.scheduleInterview}
+                          </button>
                         )}
-                        <p className="text-xs leading-relaxed text-text">
-                          {app.companyFeedbackText}
-                        </p>
+
+                        {app.status === 'descartada_empresa' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openFeedbackRelay(app.id, app.companyFeedbackText ?? '')
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
+                          >
+                            <Send className="h-3.5 w-3.5 text-gold" />
+                            {t.admin.sendFeedbackToStudent}
+                          </button>
+                        )}
+
+                        {app.status === 'entrevista_agendada' && (
+                          <button
+                            type="button"
+                            onClick={() => confirmPlacement(app.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-success px-4 py-2 text-xs font-medium text-white hover:opacity-90 transition-opacity duration-200 cursor-pointer"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Confirmar vinculación / convenio
+                          </button>
+                        )}
                       </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
-                      {app.status === 'interes_empresa' && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setInterviewModalAppId(app.id);
-                            setInterviewNote(app.companyFeedbackText ?? '');
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
-                        >
-                          <Calendar className="h-3.5 w-3.5 text-gold" />
-                          {t.admin.scheduleInterview}
-                        </button>
-                      )}
-
-                      {app.status === 'descartada_empresa' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openFeedbackRelay(app.id, app.companyFeedbackText ?? '')
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
-                        >
-                          <Send className="h-3.5 w-3.5 text-gold" />
-                          {t.admin.sendFeedbackToStudent}
-                        </button>
-                      )}
-
-                      {app.status === 'entrevista_agendada' && (
-                        <button
-                          type="button"
-                          onClick={() => confirmPlacement(app.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-success px-4 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Confirmar vinculación / convenio
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
+                    </article>
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
@@ -364,9 +362,13 @@ export function AdminInboxPage() {
       {/* Modal: Request Profile Fix */}
       {fixModalAppId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-academic text-lg font-bold text-text">{t.admin.requestFix}</h3>
+              <h3 className="font-academic text-lg font-medium text-text">{t.admin.requestFix}</h3>
               <button
                 type="button"
                 onClick={() => setFixModalAppId(null)}
@@ -380,13 +382,13 @@ export function AdminInboxPage() {
               value={fixNote}
               onChange={(e) => setFixNote(e.target.value)}
               placeholder="Indicá qué dato o habilidad necesita completar/ajustar el estudiante..."
-              className="w-full rounded-lg border border-border bg-surface-subtle p-3 text-xs text-text"
+              className="w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setFixModalAppId(null)}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text cursor-pointer"
+                className="rounded-lg border border-border px-3.5 py-2 text-xs font-medium text-text cursor-pointer"
               >
                 {t.company.cancel}
               </button>
@@ -397,7 +399,7 @@ export function AdminInboxPage() {
                   requestProfileFix(fixModalAppId, fixNote.trim());
                   setFixModalAppId(null);
                 }}
-                className="rounded-lg bg-navy px-4 py-1.5 text-xs font-semibold text-navy-fg disabled:opacity-40 cursor-pointer"
+                className="rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg disabled:opacity-40 cursor-pointer"
               >
                 Enviar solicitud
               </button>
@@ -406,12 +408,16 @@ export function AdminInboxPage() {
         </div>
       )}
 
-      {/* Modal: Schedule Interview (Notifies Student, Company & RRI) */}
+      {/* Modal: Schedule Interview */}
       {interviewModalAppId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-academic text-lg font-bold text-text">
+              <h3 className="font-academic text-lg font-medium text-text">
                 {t.admin.scheduleInterview}
               </h3>
               <button
@@ -425,7 +431,7 @@ export function AdminInboxPage() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-text-muted">Fecha y hora</label>
+                <label className="block font-medium text-text-muted">Fecha y hora</label>
                 <input
                   type="datetime-local"
                   value={interviewAt}
@@ -434,7 +440,7 @@ export function AdminInboxPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold text-text-muted">Enlace de reunión</label>
+                <label className="block font-medium text-text-muted">Enlace de reunión</label>
                 <input
                   type="url"
                   value={interviewLink}
@@ -443,14 +449,14 @@ export function AdminInboxPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold text-text-muted">
+                <label className="block font-medium text-text-muted">
                   Mensaje / feedback para el estudiante (notifica también a RRI)
                 </label>
                 <textarea
                   rows={3}
                   value={interviewNote}
                   onChange={(e) => setInterviewNote(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-2.5 text-text"
+                  className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-2.5 text-sm text-text"
                 />
               </div>
             </div>
@@ -459,7 +465,7 @@ export function AdminInboxPage() {
               <button
                 type="button"
                 onClick={() => setInterviewModalAppId(null)}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text cursor-pointer"
+                className="rounded-lg border border-border px-3.5 py-2 text-xs font-medium text-text cursor-pointer"
               >
                 {t.company.cancel}
               </button>
@@ -474,7 +480,7 @@ export function AdminInboxPage() {
                   });
                   setInterviewModalAppId(null);
                 }}
-                className="rounded-lg bg-navy px-4 py-1.5 text-xs font-semibold text-navy-fg cursor-pointer"
+                className="rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg cursor-pointer"
               >
                 Confirmar y notificar
               </button>
@@ -486,9 +492,13 @@ export function AdminInboxPage() {
       {/* Modal: Send Feedback to Student */}
       {feedbackModalAppId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="font-academic text-lg font-bold text-text">
+              <h3 className="font-academic text-lg font-medium text-text">
                 {t.admin.sendFeedbackToStudent}
               </h3>
               <button
@@ -506,13 +516,13 @@ export function AdminInboxPage() {
               rows={4}
               value={feedbackDraft}
               onChange={(e) => setFeedbackDraft(e.target.value)}
-              className="w-full rounded-lg border border-border bg-surface-subtle p-3 text-xs text-text"
+              className="w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setFeedbackModalAppId(null)}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-text cursor-pointer"
+                className="rounded-lg border border-border px-3.5 py-2 text-xs font-medium text-text cursor-pointer"
               >
                 {t.company.cancel}
               </button>
@@ -523,7 +533,7 @@ export function AdminInboxPage() {
                   sendFeedbackByCoord(feedbackModalAppId, feedbackDraft.trim());
                   setFeedbackModalAppId(null);
                 }}
-                className="rounded-lg bg-navy px-4 py-1.5 text-xs font-semibold text-navy-fg disabled:opacity-40 cursor-pointer"
+                className="rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg disabled:opacity-40 cursor-pointer"
               >
                 Enviar devolución
               </button>

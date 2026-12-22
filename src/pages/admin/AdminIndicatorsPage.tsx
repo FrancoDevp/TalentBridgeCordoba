@@ -20,41 +20,43 @@ function MetricBarCard({
   const max = Math.max(1, ...items.map((i) => i.value));
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-academic text-base font-bold text-text">{title}</h2>
+    <div className="rounded-xl border border-border bg-surface p-6 space-y-5">
+      <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+        <h2 className="font-academic text-base font-medium text-text">{title}</h2>
         <button
           type="button"
           onClick={() => setAsTable((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-text-muted hover:text-text cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-text transition-colors duration-200 cursor-pointer"
         >
-          <Table className="h-3 w-3" />
+          <Table className="h-3.5 w-3.5 text-gold" />
           {asTable ? toggleLabelChart : toggleLabelTable}
         </button>
       </div>
 
       {asTable ? (
         <table className="w-full text-xs text-left">
-          <tbody>
+          <tbody className="divide-y divide-border">
             {items.map((i) => (
-              <tr key={i.label} className="border-t border-border">
-                <td className="py-1.5 text-text">{i.label}</td>
-                <td className="py-1.5 text-right font-bold text-text">{i.value}</td>
+              <tr key={i.label}>
+                <td className="py-2 text-text">{i.label}</td>
+                <td className="tabular-nums-clean py-2 text-right font-semibold text-text">
+                  {i.value}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {items.map((i) => (
-            <div key={i.label} className="space-y-1">
+            <div key={i.label} className="space-y-1.5">
               <div className="flex justify-between text-xs">
-                <span className="text-text truncate pr-2">{i.label}</span>
-                <span className="font-bold text-text">{i.value}</span>
+                <span className="text-text truncate pr-3">{i.label}</span>
+                <span className="tabular-nums-clean font-medium text-text">{i.value}</span>
               </div>
               <div className="h-2 w-full rounded-full bg-surface-subtle overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-navy"
+                  className="h-full rounded-full bg-navy transition-[width] duration-200"
                   style={{ width: `${(i.value / max) * 100}%` }}
                 />
               </div>
@@ -147,41 +149,43 @@ export function AdminIndicatorsPage() {
 
   return (
     <PortalLayout role="admin">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+          <div className="space-y-1">
+            <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
               {t.admin.indicatorsTitle}
             </h1>
-            <p className="mt-1 text-sm text-text-muted">{t.admin.indicatorsSubtitle}</p>
+            <p className="text-sm text-text-muted">{t.admin.indicatorsSubtitle}</p>
           </div>
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-gold" />
             {t.admin.exportCsv}
           </button>
         </div>
 
-        {/* Dedicated KPI Row (Lives ONLY in Analytics, not Operations Inbox) */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {/* Unified 4-column editorial KPI band */}
+        <div className="grid grid-cols-2 gap-y-5 border-b border-border pb-7 lg:grid-cols-4 lg:divide-x lg:divide-border">
           {[
             { label: 'Postulaciones activas', val: state.applications.length },
             { label: 'Compatibilidad promedio', val: `${avgMatch}%` },
             { label: 'Entrevistas / Vinculados', val: linkedCount },
             { label: 'Vacantes en clústeres', val: state.vacancies.length },
-          ].map((k) => (
-            <div key={k.label} className="rounded-xl border border-border bg-surface p-5">
+          ].map((k, idx) => (
+            <div key={k.label} className={idx === 0 ? 'lg:pr-6' : 'lg:px-6'}>
               <p className="text-xs font-medium text-text-muted">{k.label}</p>
-              <p className="mt-1.5 font-academic text-3xl font-bold text-text">{k.val}</p>
+              <p className="mt-1.5 font-academic tabular-nums-clean text-3xl font-medium text-text">
+                {k.val}
+              </p>
             </div>
           ))}
         </div>
 
         {/* 2x2 Charts with accessible Ver tabla toggle */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <MetricBarCard
             title="Vacantes por clúster productivo"
             items={byCluster}

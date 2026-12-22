@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
+  ArrowRight,
   Calendar,
   CheckCircle2,
   Columns3,
@@ -57,7 +58,7 @@ export function CompanyCandidatesPage() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [drawerAppId, setDrawerAppId] = useState<string | null>(null);
 
-  // Decision modal state (mandatory reasons + mandatory detailed text feedback)
+  // Decision modal state (mandatory selectable reasons + mandatory detailed text feedback)
   const [decisionModal, setDecisionModal] = useState<{
     applicationId: string;
     decision: 'ok' | 'micro_test' | 'discarded';
@@ -70,8 +71,6 @@ export function CompanyCandidatesPage() {
 
   const isV2Direct = !state.workflowConfig.requireCoordinatorValidation;
 
-  // In V1, company only sees applications AFTER Lisandro validated (status !== en_validacion && !== ajuste_solicitado && !== rechazada_coord)
-  // In V2, direct applications arrive directly in enviada_empresa!
   const rows: CandidateRow[] = useMemo(() => {
     if (!selectedVacancy) return [];
     return state.applications
@@ -203,22 +202,22 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
 
   return (
     <PortalLayout role="company">
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+      <div className="space-y-7">
+        {/* Clean Header */}
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
               {t.company.candidatesTitle}
             </h1>
-            <p className="mt-1 text-sm text-text-muted">{t.company.candidatesSubtitle}</p>
+            <p className="text-sm text-text-muted max-w-[62ch]">{t.company.candidatesSubtitle}</p>
           </div>
 
           {compareIds.length >= 2 && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setCompareOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
               >
                 <Columns3 className="h-3.5 w-3.5 text-gold" />
                 {t.company.compareBtn} ({compareIds.length})
@@ -226,7 +225,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
               <button
                 type="button"
                 onClick={() => setCompareIds([])}
-                className="text-xs font-medium text-text-muted hover:text-text cursor-pointer"
+                className="text-xs font-medium text-text-muted hover:text-text transition-colors duration-200 cursor-pointer"
               >
                 {t.company.clearCompare}
               </button>
@@ -234,11 +233,11 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
           )}
         </div>
 
-        {/* Vacancy selector + compact status bar */}
+        {/* Vacancy selector + clean typographic status strip */}
         {selectedVacancy ? (
-          <div className="rounded-xl border border-border bg-surface p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex-1 max-w-md">
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-text-muted">
+              <label className="block text-xs font-medium text-text-muted">
                 {t.company.selectVacancy}
               </label>
               <select
@@ -248,7 +247,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                   setCompareIds([]);
                   setDrawerAppId(null);
                 }}
-                className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-3 py-2 text-sm font-semibold text-text"
+                className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3.5 py-2.5 text-sm font-medium text-text focus:border-gold focus:outline-none"
               >
                 {companyVacancies.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -258,33 +257,34 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
               </select>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="rounded-full border border-gold-border bg-gold-soft px-3 py-1 font-semibold text-gold">
-                {t.company.slotsLabel}: {selectedVacancy.slotsFilled}/{selectedVacancy.slotsTotal}
+            <div className="tabular-nums-clean flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-text-muted">
+              <span>
+                {t.company.slotsLabel}:{' '}
+                <strong className="font-semibold text-text">
+                  {selectedVacancy.slotsFilled}/{selectedVacancy.slotsTotal}
+                </strong>
               </span>
-              <span
-                className={`rounded-full border px-3 py-1 font-semibold ${
-                  daysRemaining < 0
-                    ? 'border-danger/30 bg-danger-soft text-danger'
-                    : 'border-border bg-surface-subtle text-text'
-                }`}
-              >
+              <span aria-hidden="true" className="text-border-strong">·</span>
+              <span className={daysRemaining < 0 ? 'font-semibold text-danger' : 'text-text font-medium'}>
                 {daysRemaining < 0 ? t.common.overdue : `${daysRemaining} ${t.common.daysLeft}`}
               </span>
-              <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 font-medium text-text-muted">
+              <span aria-hidden="true" className="text-border-strong">·</span>
+              <span>
                 {t.modalities[selectedVacancy.modality]} · {selectedVacancy.hoursPerWeek} h/sem
               </span>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
-            {t.common.noItems}
-          </div>
+          <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
         )}
 
-        {/* Filters & Sort */}
+        {/* Connected Segmented Status Filter + Sort Select */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+          <div
+            role="tablist"
+            aria-label="Filtrar por estado"
+            className="inline-flex flex-wrap items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
+          >
             {(
               [
                 { key: 'all', label: t.company.allStatuses },
@@ -296,11 +296,13 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
               <button
                 key={f.key}
                 type="button"
+                role="tab"
+                aria-selected={statusFilter === f.key}
                 onClick={() => setStatusFilter(f.key)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                className={`rounded-md px-3 py-1.5 transition-colors duration-200 cursor-pointer ${
                   statusFilter === f.key
-                    ? 'border-navy bg-navy text-navy-fg'
-                    : 'border-border bg-surface text-text-muted hover:border-gold hover:text-text'
+                    ? 'bg-navy text-navy-fg'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
                 {f.label}
@@ -311,30 +313,32 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'match' | 'gap')}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text"
+            className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-text focus:border-gold focus:outline-none"
           >
             <option value="match">{t.company.sortByMatch}</option>
             <option value="gap">{t.company.sortByGap}</option>
           </select>
         </div>
 
-        {/* Practical Scannable Candidate Table (ZERO anonymization, ZERO repeated banners) */}
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-xs">
+        {/* Precision Editorial Candidate Table (Sentence-case headers, tabular-nums, zero anonymization) */}
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           {rows.length === 0 ? (
-            <div className="p-8 text-center text-sm text-text-muted">{t.common.noItems}</div>
+            <p className="p-10 text-center text-sm text-text-muted">{t.common.noItems}</p>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-border bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                  <th className="py-3 pl-3 pr-1.5 w-8">
+                <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
+                  <th className="py-3.5 pl-4 pr-2 w-8">
                     <span className="sr-only">Comparar</span>
                   </th>
-                  <th className="py-3 px-2.5">{t.company.colCandidate}</th>
-                  <th className="py-3 px-2.5">{t.company.colMatch}</th>
-                  <th className="py-3 px-2.5">{t.company.colTopSkills}</th>
-                  <th className="py-3 px-2.5">{t.company.colAvailability}</th>
-                  <th className="py-3 px-2.5">{t.company.colStatus}</th>
-                  <th className="py-3 pl-2 pr-3 text-right whitespace-nowrap">{t.company.colAction}</th>
+                  <th className="py-3.5 px-3">{t.company.colCandidate}</th>
+                  <th className="py-3.5 px-3">{t.company.colMatch}</th>
+                  <th className="py-3.5 px-3">{t.company.colTopSkills}</th>
+                  <th className="py-3.5 px-3">{t.company.colAvailability}</th>
+                  <th className="py-3.5 px-3">{t.company.colStatus}</th>
+                  <th className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
+                    {t.company.colAction}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-xs">
@@ -345,10 +349,10 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                     <tr
                       key={application.id}
                       onClick={() => setDrawerAppId(application.id)}
-                      className="hover:bg-surface-subtle/70 transition-colors cursor-pointer"
+                      className="hover:bg-surface-subtle/60 transition-colors duration-150 cursor-pointer"
                     >
                       <td
-                        className="py-3 pl-3 pr-1.5"
+                        className="py-4 pl-4 pr-2"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <input
@@ -359,57 +363,66 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                           className="h-4 w-4 cursor-pointer"
                         />
                       </td>
-                      <td className="py-3 px-2.5 max-w-[200px]">
-                        <p className="font-semibold text-text text-sm truncate">
+                      <td className="py-4 px-3 max-w-[230px]">
+                        <p className="font-medium text-text text-sm truncate">
                           {student.firstName} {student.lastName}
                         </p>
-                        <p className="text-[11px] text-text-muted truncate">
+                        <p className="mt-0.5 text-xs text-text-muted truncate">
                           {student.career} · {uni?.shortName ?? student.universityOther ?? 'Cba'}
                         </p>
                       </td>
-                      <td className="py-3 px-2.5">
+                      <td className="py-4 px-3">
                         <MatchBadge score={match.score} label={match.label} />
                       </td>
-                      <td className="py-3 px-2.5 max-w-[230px]">
-                        <div className="flex flex-wrap gap-1">
-                          {match.skillComparisons.slice(0, 3).map((sc) => (
-                            <span
-                              key={sc.slug}
-                              className={`rounded border px-1.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap ${
-                                sc.status === 'met'
-                                  ? 'border-success/25 bg-success-soft text-success'
-                                  : sc.status === 'low_gap'
-                                  ? 'border-warn/25 bg-warn-soft text-warn'
-                                  : 'border-danger/25 bg-danger-soft text-danger'
-                              }`}
-                            >
-                              {sc.displayName} {sc.studentLevel}/{sc.requiredLevel}
+                      <td className="py-4 px-3 max-w-[260px]">
+                        <p className="tabular-nums-clean text-xs leading-relaxed">
+                          {match.skillComparisons.slice(0, 3).map((sc, idx) => (
+                            <span key={sc.slug}>
+                              <span
+                                className={
+                                  sc.status === 'met'
+                                    ? 'text-success font-medium'
+                                    : sc.status === 'low_gap'
+                                    ? 'text-warn font-medium'
+                                    : 'text-danger font-medium'
+                                }
+                              >
+                                {sc.displayName} {sc.studentLevel}/{sc.requiredLevel}
+                              </span>
+                              {idx < Math.min(2, match.skillComparisons.length - 1) && (
+                                <span aria-hidden="true" className="mx-1.5 text-border-strong">
+                                  ·
+                                </span>
+                              )}
                             </span>
                           ))}
-                        </div>
+                        </p>
                       </td>
-                      <td className="py-3 px-2.5 text-[11px] text-text-muted whitespace-nowrap">
-                        <p className="font-medium text-text">{student.hoursPerWeek} h/sem</p>
-                        <p>
+                      <td className="py-4 px-3 text-xs text-text-muted whitespace-nowrap">
+                        <p className="tabular-nums-clean font-medium text-text">
+                          {student.hoursPerWeek} h/sem
+                        </p>
+                        <p className="mt-0.5">
                           {student.languages
                             .slice(0, 2)
                             .map((l) => `${l.language.slice(0, 2).toUpperCase()} ${l.isNative ? 'Nat' : l.level}`)
                             .join(' · ')}
                         </p>
                       </td>
-                      <td className="py-3 px-2.5">
+                      <td className="py-4 px-3">
                         <StatusBadge status={application.status} />
                       </td>
                       <td
-                        className="py-3 pl-2 pr-3 text-right whitespace-nowrap"
+                        className="py-4 pl-3 pr-4 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           onClick={() => setDrawerAppId(application.id)}
-                          className="rounded-lg border border-gold-border bg-gold-soft px-3 py-1.5 text-xs font-semibold text-text hover:border-gold cursor-pointer whitespace-nowrap"
+                          className="group inline-flex items-center gap-1 text-xs font-medium text-text hover:text-gold transition-colors duration-200 cursor-pointer whitespace-nowrap"
                         >
-                          {t.company.openSheet}
+                          <span>{t.company.openSheet}</span>
+                          <ArrowRight className="h-3.5 w-3.5 text-gold transition-transform duration-200 group-hover:translate-x-0.5" />
                         </button>
                       </td>
                     </tr>
@@ -421,21 +434,19 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
         </div>
       </div>
 
-      {/* SLIDE-OVER DRAWER: "CV en 1 vistazo" — Full Unmasked Profile + Quick Decision */}
+      {/* SLIDE-OVER DRAWER: "CV en 1 vistazo" — Clean hairlines, zero nested card cages */}
       {activeRow && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]">
           <div
             role="dialog"
             aria-modal="true"
-            className="relative h-full w-full max-w-xl overflow-y-auto border-l border-border bg-surface p-6 pb-16 shadow-2xl space-y-6"
+            className="relative h-full w-full max-w-xl overflow-y-auto border-l border-border bg-surface p-7 pb-16 shadow-2xl space-y-6"
           >
-            {/* Top header */}
-            <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gold">
-                  {t.company.drawerTitle}
-                </p>
-                <h2 className="mt-0.5 font-academic text-2xl font-bold text-text">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-5">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-gold">{t.company.drawerTitle}</p>
+                <h2 className="font-academic text-2xl font-medium text-text">
                   {activeRow.student.firstName} {activeRow.student.lastName}
                 </h2>
                 <p className="text-xs text-text-muted">
@@ -444,7 +455,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                     activeRow.student.universityOther}{' '}
                   ({activeRow.student.country})
                 </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <div className="pt-2 flex flex-wrap items-center gap-2">
                   <MatchBadge score={activeRow.match.score} label={activeRow.match.label} />
                   <StatusBadge status={activeRow.application.status} />
                 </div>
@@ -452,23 +463,23 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
               <button
                 type="button"
                 onClick={() => setDrawerAppId(null)}
-                className="rounded-lg p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text cursor-pointer"
+                className="rounded-lg p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text transition-colors duration-200 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {/* Direct Contact & CV (Unmasked per student consent) */}
-            <div className="rounded-xl border border-gold-border bg-gold-soft/50 p-4 space-y-3">
+            <div className="space-y-4 border-b border-border pb-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1 text-xs">
+                <div className="space-y-1.5 text-xs">
                   <p className="flex items-center gap-2 font-medium text-text">
                     <Mail className="h-3.5 w-3.5 text-gold" />
                     <a href={`mailto:${activeRow.student.email}`} className="hover:underline">
                       {activeRow.student.email}
                     </a>
                   </p>
-                  <p className="flex items-center gap-2 font-medium text-text">
+                  <p className="tabular-nums-clean flex items-center gap-2 font-medium text-text">
                     <Phone className="h-3.5 w-3.5 text-gold" />
                     <span>{activeRow.student.phone}</span>
                   </p>
@@ -476,25 +487,25 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                 <button
                   type="button"
                   onClick={() => downloadSimulatedCv(activeRow.student)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5 text-gold" />
                   {t.company.downloadCv}
                 </button>
               </div>
-              <p className="text-xs leading-relaxed text-text border-t border-gold-border/60 pt-2.5">
+              <p className="text-sm leading-relaxed text-text-muted max-w-[58ch]">
                 {activeRow.student.cvSummary}
               </p>
             </div>
 
-            {/* Availability & Languages Strip */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
-              <div className="rounded-lg border border-border bg-surface-subtle p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1">
+            {/* Availability & Languages Strip (hairline split) */}
+            <div className="grid grid-cols-1 gap-4 border-b border-border pb-6 sm:grid-cols-2 sm:divide-x sm:divide-border text-xs">
+              <div className="space-y-1 sm:pr-4">
+                <p className="font-medium text-text-muted flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5 text-gold" />
                   Disponibilidad
                 </p>
-                <p className="mt-1 font-semibold text-text">
+                <p className="tabular-nums-clean font-medium text-text">
                   {activeRow.student.availableFrom} → {activeRow.student.availableTo}
                 </p>
                 <p className="text-text-muted">
@@ -502,75 +513,69 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                   {activeRow.student.modalities.map((m) => t.modalities[m]).join(', ')}
                 </p>
               </div>
-              <div className="rounded-lg border border-border bg-surface-subtle p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1">
+              <div className="space-y-1 sm:pl-4">
+                <p className="font-medium text-text-muted flex items-center gap-1.5">
                   <Globe className="h-3.5 w-3.5 text-gold" />
                   {t.onboarding.languages}
                 </p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {activeRow.student.languages.map((l, i) => (
-                    <span
-                      key={i}
-                      className="rounded border border-border bg-surface px-2 py-0.5 text-[11px] font-medium text-text"
-                    >
-                      {l.language}: <strong>{l.isNative ? t.onboarding.native : l.level}</strong>
-                    </span>
-                  ))}
-                </div>
+                <p className="text-text leading-relaxed">
+                  {activeRow.student.languages
+                    .map((l) => `${l.language} (${l.isNative ? t.onboarding.native : l.level})`)
+                    .join(' · ')}
+                </p>
               </div>
             </div>
 
             {/* Visual 1-10 Comparison: Required vs. Has */}
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+            <div className="space-y-4 border-b border-border pb-6">
+              <h3 className="text-xs font-medium text-text-muted">
                 {t.company.skillCompareTitle}
               </h3>
-              <div className="mt-3 space-y-3.5">
+              <div className="space-y-3.5">
                 {activeRow.match.skillComparisons.map((item) => (
                   <SkillBarCompare key={item.slug} item={item} />
                 ))}
               </div>
             </div>
 
-            {/* Extra skills added by student (including custom ones) */}
+            {/* Extra skills added by student */}
             {activeRow.match.extraStudentSkills.length > 0 && (
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              <div className="space-y-2 border-b border-border pb-6">
+                <h3 className="text-xs font-medium text-text-muted">
                   {t.company.extraSkillsTitle}
                 </h3>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {activeRow.match.extraStudentSkills.map((s) => (
-                    <span
-                      key={s.slug}
-                      className="rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-text"
-                    >
-                      {s.displayName} · <strong className="text-gold">{s.level}/10</strong>
+                <p className="tabular-nums-clean text-xs leading-6 text-text">
+                  {activeRow.match.extraStudentSkills.map((s, idx) => (
+                    <span key={s.slug}>
+                      {s.displayName}{' '}
+                      <strong className="font-medium text-gold">{s.level}/10</strong>
+                      {idx < activeRow.match.extraStudentSkills.length - 1 && (
+                        <span aria-hidden="true" className="mx-2 text-border-strong">·</span>
+                      )}
                     </span>
                   ))}
-                </div>
+                </p>
               </div>
             )}
 
             {/* Existing company feedback if already decided */}
             {activeRow.application.companyFeedbackText && (
-              <div className="rounded-xl border border-border bg-surface-subtle p-4 space-y-1.5">
-                <p className="text-xs font-bold text-text">Feedback enviado</p>
-                <p className="text-xs leading-relaxed text-text-muted">
+              <div className="border-l-2 border-gold pl-4 space-y-1">
+                <p className="text-xs font-medium text-gold">Feedback enviado</p>
+                <p className="text-sm leading-relaxed text-text-muted">
                   {activeRow.application.companyFeedbackText}
                 </p>
               </div>
             )}
 
             {/* 3 Clear Decision Buttons */}
-            <div className="border-t border-border pt-4 space-y-2.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                {t.company.decisionTitle}
-              </h3>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="space-y-3 pt-1">
+              <h3 className="text-xs font-medium text-text-muted">{t.company.decisionTitle}</h3>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <button
                   type="button"
                   onClick={() => openDecisionModal(activeRow.application.id, 'ok')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-success px-3 py-2.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-success px-3.5 py-2.5 text-xs font-medium text-white hover:opacity-90 transition-opacity duration-200 cursor-pointer"
                 >
                   <ThumbsUp className="h-3.5 w-3.5" />
                   {t.company.btnOk}
@@ -578,7 +583,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                 <button
                   type="button"
                   onClick={() => openDecisionModal(activeRow.application.id, 'micro_test')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gold-border bg-gold-soft px-3 py-2.5 text-xs font-semibold text-text hover:border-gold cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2.5 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
                 >
                   <MessageSquare className="h-3.5 w-3.5 text-gold" />
                   {t.company.btnMicroTest}
@@ -586,7 +591,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                 <button
                   type="button"
                   onClick={() => openDecisionModal(activeRow.application.id, 'discarded')}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2.5 text-xs font-semibold text-danger hover:border-danger cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-danger/35 bg-danger-soft px-3.5 py-2.5 text-xs font-medium text-danger hover:border-danger transition-colors duration-200 cursor-pointer"
                 >
                   <ThumbsDown className="h-3.5 w-3.5" />
                   {t.company.btnDiscard}
@@ -603,10 +608,10 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-4"
+            className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-5"
           >
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="font-academic text-xl font-bold text-text">
+            <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
+              <h2 className="font-academic text-xl font-medium text-text">
                 {decisionModal.decision === 'ok'
                   ? t.company.modalOkTitle
                   : decisionModal.decision === 'discarded'
@@ -624,8 +629,8 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
 
             {/* Accessible Selectable Reason Chips */}
             {decisionModal.decision !== 'micro_test' && (
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-text-muted">{t.company.selectReasons} *</p>
+              <div className="space-y-2.5">
+                <p className="text-xs font-medium text-text-muted">{t.company.selectReasons} *</p>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(
                     decisionModal.decision === 'ok' ? t.feedbackPositive : t.feedbackNegative
@@ -636,11 +641,11 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                         key={key}
                         type="button"
                         onClick={() => toggleReason(key)}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                           active
                             ? decisionModal.decision === 'ok'
-                              ? 'border-success bg-success-soft text-success font-semibold'
-                              : 'border-danger bg-danger-soft text-danger font-semibold'
+                              ? 'border-success bg-success-soft text-success'
+                              : 'border-danger bg-danger-soft text-danger'
                             : 'border-border bg-surface-subtle text-text hover:border-gold'
                         }`}
                       >
@@ -655,7 +660,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
 
             {/* Mandatory Written Feedback */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-text-muted">
+              <label className="block text-xs font-medium text-text-muted">
                 {t.company.mandatoryFeedbackLabel} *
               </label>
               <textarea
@@ -670,64 +675,64 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                     ? t.company.mandatoryFeedbackPlaceholderOk
                     : t.company.mandatoryFeedbackPlaceholderDiscard
                 }
-                className="w-full rounded-xl border border-border bg-surface-subtle p-3 text-xs text-text focus:border-gold focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface-subtle p-3 text-sm text-text focus:border-gold focus:outline-none"
               />
-              <div className="flex items-center justify-between text-[11px] text-text-muted">
+              <div className="flex items-center justify-between text-xs text-text-muted">
                 <span>
                   {isV2Direct
                     ? 'Modo V2: este feedback llegará directo al estudiante.'
                     : 'Modo V1: este feedback llega a Lisandro para comunicarlo al estudiante.'}
                 </span>
-                <span>{feedbackText.trim().length} / 15+</span>
+                <span className="tabular-nums-clean">{feedbackText.trim().length} / 15+</span>
               </div>
             </div>
 
             {/* Direct interview scheduling in V2 mode */}
             {isV2Direct && decisionModal.decision === 'ok' && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-gold-border bg-gold-soft p-3.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 border-t border-border pt-4">
                 <div>
-                  <label className="block text-[11px] font-semibold text-text">
+                  <label className="block text-xs font-medium text-text-muted">
                     {t.company.directInterviewLabel}
                   </label>
                   <input
                     type="datetime-local"
                     value={directInterviewAt}
                     onChange={(e) => setDirectInterviewAt(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-text"
+                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-2.5 py-2 text-xs text-text"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-text">
+                  <label className="block text-xs font-medium text-text-muted">
                     {t.company.directInterviewLink}
                   </label>
                   <input
                     type="url"
                     value={directInterviewLink}
                     onChange={(e) => setDirectInterviewLink(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-text"
+                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-2.5 py-2 text-xs text-text"
                   />
                 </div>
               </div>
             )}
 
             {formError && (
-              <p className="rounded-lg bg-danger-soft px-3 py-2 text-xs font-semibold text-danger">
+              <p className="rounded-lg bg-danger-soft px-3 py-2 text-xs font-medium text-danger">
                 {formError}
               </p>
             )}
 
-            <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+            <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
               <button
                 type="button"
                 onClick={() => setDecisionModal(null)}
-                className="rounded-lg border border-border px-4 py-2 text-xs font-semibold text-text hover:border-gold cursor-pointer"
+                className="rounded-lg border border-border px-4 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
               >
                 {t.company.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDecision}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
               >
                 <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
                 {t.company.confirmDecision}
@@ -740,9 +745,13 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
       {/* SIDE-BY-SIDE COMPARE MODAL (up to 3 candidates) */}
       {compareOpen && compareRows.length >= 2 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-5xl max-h-[88vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-5">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-5xl max-h-[88vh] overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-5"
+          >
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="font-academic text-xl font-bold text-text">
+              <h2 className="font-academic text-xl font-medium text-text">
                 {t.common.compareModalTitle} ({compareRows.length})
               </h2>
               <button
@@ -754,14 +763,14 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
               </button>
             </div>
 
-            <div className={`grid grid-cols-1 gap-4 md:grid-cols-${compareRows.length}`}>
-              {compareRows.map(({ application, student, match }) => (
+            <div className="grid grid-cols-1 gap-6 divide-y divide-border md:grid-cols-2 lg:grid-cols-3 md:divide-y-0 md:divide-x">
+              {compareRows.map(({ application, student, match }, idx) => (
                 <div
                   key={application.id}
-                  className="rounded-xl border border-border bg-surface-subtle p-4 space-y-4"
+                  className={`space-y-4 pt-4 md:pt-0 ${idx > 0 ? 'md:pl-6' : ''}`}
                 >
                   <div>
-                    <h3 className="font-academic text-lg font-bold text-text">
+                    <h3 className="font-academic text-lg font-medium text-text">
                       {student.firstName} {student.lastName}
                     </h3>
                     <p className="text-xs text-text-muted">
@@ -772,10 +781,10 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                     </div>
                   </div>
 
-                  <div className="text-xs text-text-muted space-y-0.5">
+                  <div className="tabular-nums-clean text-xs text-text-muted space-y-0.5">
                     <p>
-                      <strong className="text-text">{student.hoursPerWeek} h/sem</strong> ·{' '}
-                      {student.availableFrom} → {student.availableTo}
+                      <strong className="font-medium text-text">{student.hoursPerWeek} h/sem</strong>{' '}
+                      · {student.availableFrom} → {student.availableTo}
                     </p>
                     <p>
                       {student.languages
@@ -796,7 +805,7 @@ Disponibilidad: ${student.availableFrom} a ${student.availableTo} (${student.hou
                       setCompareOpen(false);
                       setDrawerAppId(application.id);
                     }}
-                    className="w-full rounded-lg bg-navy py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover cursor-pointer"
+                    className="w-full rounded-lg bg-navy py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                   >
                     {t.company.openSheet}
                   </button>

@@ -16,20 +16,18 @@ export function StudentApplicationsPage() {
 
   return (
     <PortalLayout role="student">
-      <div className="space-y-6">
-        <div>
-          <h1 className="font-academic text-2xl font-bold text-text sm:text-3xl">
+      <div className="space-y-8 max-w-5xl">
+        <div className="border-b border-border pb-6 space-y-1">
+          <h1 className="font-academic text-2xl font-medium tracking-tight text-text sm:text-3xl">
             {t.student.appsTitle}
           </h1>
-          <p className="mt-1 text-sm text-text-muted">{t.student.appsSubtitle}</p>
+          <p className="text-sm text-text-muted max-w-[60ch]">{t.student.appsSubtitle}</p>
         </div>
 
         {myApps.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
-            {t.common.noItems}
-          </div>
+          <p className="py-12 text-center text-sm text-text-muted">{t.common.noItems}</p>
         ) : (
-          <div className="space-y-4">
+          <div className="divide-y divide-border border-y border-border bg-surface rounded-xl">
             {myApps.map((app) => {
               const vacancy = state.vacancies.find((v) => v.id === app.vacancyId);
               const company = state.companies.find((c) => c.id === vacancy?.companyId);
@@ -43,22 +41,24 @@ export function StudentApplicationsPage() {
                   : undefined);
 
               return (
-                <div
+                <article
                   key={app.id}
-                  className={`rounded-xl border bg-surface p-5 shadow-xs transition-colors ${
-                    isHighlighted ? 'border-gold ring-2 ring-gold/25' : 'border-border'
+                  className={`p-6 space-y-4 transition-colors duration-200 ${
+                    isHighlighted ? 'bg-gold-soft/45' : ''
                   }`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h2 className="font-academic text-lg font-bold text-text">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <h2 className="font-academic text-lg font-medium text-text">
                         {vacancy?.title ?? 'Vacante'}
                       </h2>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted">
+                      <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
                         <Building2 className="h-3.5 w-3.5" />
-                        <span>{company?.name}</span>
-                        <span>·</span>
-                        <span>{new Date(app.createdAt).toLocaleDateString()}</span>
+                        <span className="font-medium text-text">{company?.name}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums-clean">
+                          {new Date(app.createdAt).toLocaleDateString()}
+                        </span>
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -67,15 +67,15 @@ export function StudentApplicationsPage() {
                     </div>
                   </div>
 
-                  {/* Scheduled interview box */}
+                  {/* Scheduled interview strip */}
                   {app.interviewAt && (
-                    <div className="mt-4 rounded-xl border border-success/30 bg-success-soft p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="border-l-2 border-success pl-4 py-1 flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-0.5">
-                        <p className="text-xs font-bold text-success flex items-center gap-1.5">
-                          <Calendar className="h-4 w-4" />
+                        <p className="text-xs font-medium text-success flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5" />
                           {t.student.interviewScheduled}
                         </p>
-                        <p className="text-xs text-text">
+                        <p className="tabular-nums-clean text-sm text-text">
                           {new Date(app.interviewAt).toLocaleString()}
                         </p>
                       </div>
@@ -84,7 +84,7 @@ export function StudentApplicationsPage() {
                           href={app.interviewLink}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
                         >
                           <span>Abrir reunión</span>
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -93,31 +93,31 @@ export function StudentApplicationsPage() {
                     </div>
                   )}
 
-                  {/* Feedback box (positive or negative) */}
+                  {/* Feedback received */}
                   {visibleFeedback && (
-                    <div className="mt-4 rounded-xl border border-gold-border bg-gold-soft p-4 space-y-1.5">
-                      <p className="text-xs font-bold text-gold flex items-center gap-1.5">
-                        <MessageSquareText className="h-4 w-4" />
+                    <div className="border-l-2 border-gold pl-4 py-1 space-y-1.5">
+                      <p className="text-xs font-medium text-gold flex items-center gap-1.5">
+                        <MessageSquareText className="h-3.5 w-3.5" />
                         {t.student.feedbackTitle}
                       </p>
                       {app.feedbackReasons.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {app.feedbackReasons.map((r) => (
-                            <span
-                              key={r}
-                              className="rounded-md border border-gold-border bg-surface px-2 py-0.5 text-[11px] font-medium text-text"
-                            >
-                              {(t.feedbackPositive as Record<string, string>)[r] ||
+                        <p className="text-xs font-medium text-text">
+                          {app.feedbackReasons
+                            .map(
+                              (r) =>
+                                (t.feedbackPositive as Record<string, string>)[r] ||
                                 (t.feedbackNegative as Record<string, string>)[r] ||
-                                r}
-                            </span>
-                          ))}
-                        </div>
+                                r
+                            )
+                            .join(' · ')}
+                        </p>
                       )}
-                      <p className="text-xs leading-relaxed text-text">{visibleFeedback}</p>
+                      <p className="text-sm leading-relaxed text-text-muted max-w-[62ch]">
+                        {visibleFeedback}
+                      </p>
                     </div>
                   )}
-                </div>
+                </article>
               );
             })}
           </div>
