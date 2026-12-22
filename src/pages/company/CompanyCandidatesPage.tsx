@@ -469,14 +469,32 @@ export function CompanyCandidatesPage() {
                     <span>{activeRow.student.phone}</span>
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => downloadSimulatedCv(activeRow.student)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
-                >
-                  <Download className="h-3.5 w-3.5 text-gold" />
-                  {t.company.downloadCv}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {activeRow.student.customCvDataUrl && activeRow.student.customCvFilename && (
+                    <a
+                      href={activeRow.student.customCvDataUrl}
+                      download={activeRow.student.customCvFilename}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
+                    >
+                      <Download className="h-3.5 w-3.5 text-gold" />
+                      CV adjunto ({activeRow.student.customCvFilename.slice(0, 18)})
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => downloadSimulatedCv(activeRow.student)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
+                      activeRow.student.customCvDataUrl
+                        ? 'border border-gold-border bg-surface text-text hover:border-gold'
+                        : 'bg-navy text-navy-fg hover:bg-navy-hover'
+                    }`}
+                  >
+                    <Download className="h-3.5 w-3.5 text-gold" />
+                    {activeRow.student.customCvDataUrl
+                      ? 'Ficha Talent Bridge (PDF)'
+                      : t.company.downloadCv}
+                  </button>
+                </div>
               </div>
               <p className="text-sm leading-relaxed text-text-muted max-w-[58ch]">
                 {activeRow.student.cvSummary}

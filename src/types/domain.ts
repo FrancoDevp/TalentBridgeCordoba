@@ -53,6 +53,8 @@ export interface StudentProfile {
   skills: SkillEntry[];
   cvFilename: string;
   cvSummary: string;
+  customCvFilename?: string;
+  customCvDataUrl?: string;
   availableFrom: string; // YYYY-MM-DD
   availableTo: string; // YYYY-MM-DD
   hoursPerWeek: number;

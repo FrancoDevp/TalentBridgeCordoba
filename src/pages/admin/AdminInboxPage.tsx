@@ -208,10 +208,20 @@ export function AdminInboxPage() {
                               ({student.country})
                             </span>
                           </h2>
-                          <p className="text-xs text-text-muted flex flex-wrap items-center gap-1.5">
+                          <p className="text-xs text-text-muted flex flex-wrap items-center gap-2">
                             <span>
                               {student.career} · {uni?.shortName ?? student.universityOther} ·
                             </span>
+                            {student.customCvDataUrl && student.customCvFilename && (
+                              <a
+                                href={student.customCvDataUrl}
+                                download={student.customCvFilename}
+                                className="inline-flex items-center gap-1 font-medium text-gold underline decoration-gold-border underline-offset-2 hover:text-text"
+                              >
+                                <Download className="h-3 w-3" />
+                                CV adjunto: {student.customCvFilename}
+                              </a>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
@@ -220,7 +230,7 @@ export function AdminInboxPage() {
                               className="inline-flex items-center gap-1 font-medium text-text underline decoration-gold-border underline-offset-2 hover:text-gold cursor-pointer"
                             >
                               <Download className="h-3 w-3 text-gold" />
-                              {student.cvFilename}
+                              Ficha PDF
                             </button>
                           </p>
                         </div>

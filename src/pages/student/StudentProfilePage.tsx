@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Download, Plus, Search, ShieldAlert, Upload, X } from 'lucide-react';
+import { Check, Download, FileText, Plus, Search, ShieldAlert, Trash2, Upload, X } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
@@ -23,6 +23,7 @@ export function StudentProfilePage() {
   const [draft, setDraft] = useState<StudentProfile>(activeStudent);
   const [skillQuery, setSkillQuery] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     setDraft(activeStudent);
@@ -68,6 +69,42 @@ export function StudentProfilePage() {
       universities,
       locale,
     });
+  };
+
+  const handleUploadCustomCv = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError('El archivo supera el límite de 10 MB.');
+      return;
+    }
+    setUploadError(null);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : undefined;
+      const updated: StudentProfile = {
+        ...draft,
+        cvFilename: file.name,
+        customCvFilename: file.name,
+        // Keep base64 dataUrl in localStorage if <= 3 MB; otherwise keep filename + object URL for session
+        customCvDataUrl:
+          file.size <= 3 * 1024 * 1024 ? dataUrl : URL.createObjectURL(file),
+      };
+      setDraft(updated);
+      updateStudentProfile(updated);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveCustomCv = () => {
+    const updated: StudentProfile = {
+      ...draft,
+      customCvFilename: undefined,
+      customCvDataUrl: undefined,
+      cvFilename: getStudentCvPdfFilename(draft),
+    };
+    setDraft(updated);
+    updateStudentProfile(updated);
   };
 
   return (
@@ -206,24 +243,6 @@ export function StudentProfilePage() {
               className="mt-1 w-full rounded-lg border border-border bg-surface-subtle p-3 text-sm text-text focus:border-gold focus:outline-none"
             />
           </div>
-
-          {/* CV replacement */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-subtle px-4 py-3">
-            <span className="text-xs font-medium text-text">CV: {draft.cvFilename}</span>
-            <label className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:border-gold cursor-pointer">
-              <Upload className="h-3.5 w-3.5" />
-              {t.onboarding.useOtherFile}
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) setDraft({ ...draft, cvFilename: f.name });
-                }}
-              />
-            </label>
-          </div>
         </section>
 
         {/* Editable Skills 1-10 */}
@@ -312,6 +331,96 @@ export function StudentProfilePage() {
               )}
             </div>
           </div>
+        </section>
+
+        {/* Dedicated Custom CV Upload Section for HR (between Skills and Availability) */}
+        <section className="rounded-xl border border-gold-border bg-surface p-6 space-y-4">
+          <div className="space-y-1">
+            <h2 className="font-academic text-lg font-medium text-text">
+              Tu CV personalizado (para RRHH)
+            </h2>
+            <p className="text-xs leading-relaxed text-text-muted max-w-[68ch]">
+              Subí tu propio CV diseñado (PDF, DOC o DOCX) para que los equipos de RRHH de las empresas, además de ver tus datos y habilidades (1–10), puedan descargar tu CV original.
+            </p>
+          </div>
+
+          {draft.customCvFilename ? (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gold-border bg-gold-soft/50 p-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface border border-border text-gold">
+                  <FileText className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-text truncate">
+                    {draft.customCvFilename}
+                  </p>
+                  <p className="text-xs text-success font-medium">
+                    ✓ CV personalizado listo para RRHH y Coordinación
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {draft.customCvDataUrl && (
+                  <a
+                    href={draft.customCvDataUrl}
+                    download={draft.customCvFilename}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:border-gold transition-colors duration-200"
+                  >
+                    <Download className="h-3.5 w-3.5 text-gold" />
+                    Ver / Descargar
+                  </a>
+                )}
+                <label className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-1.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer">
+                  <Upload className="h-3.5 w-3.5 text-gold" />
+                  Cambiar CV
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    className="hidden"
+                    onChange={(e) => handleUploadCustomCv(e.target.files?.[0])}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRemoveCustomCv}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-text-muted hover:border-danger hover:text-danger transition-colors duration-200 cursor-pointer"
+                  title="Quitar CV personalizado"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleUploadCustomCv(e.dataTransfer.files?.[0]);
+              }}
+              className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-subtle p-7 text-center hover:border-gold hover:bg-gold-soft/30 transition-colors duration-200 cursor-pointer"
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-gold">
+                <Upload className="h-5 w-5" />
+              </div>
+              <p className="text-sm font-medium text-text">
+                Arrastrá tu CV personalizado aquí o hacé clic para subirlo
+              </p>
+              <p className="text-xs text-text-muted">
+                PDF, DOC o DOCX · Máximo 10 MB · Visible para Coordinación y RRHH
+              </p>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                className="hidden"
+                onChange={(e) => handleUploadCustomCv(e.target.files?.[0])}
+              />
+            </label>
+          )}
+
+          {uploadError && (
+            <p className="text-xs font-medium text-danger">{uploadError}</p>
+          )}
         </section>
 
         {/* Availability */}
