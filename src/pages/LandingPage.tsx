@@ -171,10 +171,10 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 via-65% to-black/60"
         />
 
-        {/* Silky bottom dissolve from dark hero into the next section's surface (eliminates hard edge in Light & Dark) */}
+        {/* Silky bottom dissolve from dark hero directly into the page background (bg-bg) of Ecosistema */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-26 bg-gradient-to-b from-transparent via-bg-band/35 to-bg-band"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-36 bg-gradient-to-b from-transparent via-bg/55 to-bg"
         />
 
         <div className="relative z-20 mx-auto w-full max-w-[1600px] px-5 pt-12 pb-24 sm:px-8 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">
@@ -203,33 +203,6 @@ export function LandingPage() {
                 <span>{t.landing.ctaSecondary}</span>
               </Link>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Editorial Metrics Band — Seamless entry from hero gradient, hairline dividers + tabular-nums */}
-      <section className="border-b border-border bg-bg-band">
-        <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-12 xl:px-16">
-          <div className="lg:col-span-5">
-            <h2 className="font-academic text-xl font-medium leading-snug text-text sm:text-2xl max-w-[38ch]">
-              {t.landing.focusTitle}
-            </h2>
-          </div>
-
-          <div className="lg:col-span-7 grid grid-cols-2 gap-y-6 sm:grid-cols-4 sm:divide-x sm:divide-border">
-            {[
-              { val: t.landing.stat1Val, label: t.landing.stat1Label },
-              { val: t.landing.stat2Val, label: t.landing.stat2Label },
-              { val: t.landing.stat3Val, label: t.landing.stat3Label },
-              { val: t.landing.stat4Val, label: t.landing.stat4Label },
-            ].map((s, idx) => (
-              <div key={s.label} className={idx === 0 ? 'sm:pr-6' : 'sm:px-6'}>
-                <div className="font-academic tabular-nums-clean text-3xl font-medium tracking-tight text-text sm:text-4xl">
-                  {s.val}
-                </div>
-                <div className="mt-1.5 text-[13px] text-text-muted">{s.label}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
