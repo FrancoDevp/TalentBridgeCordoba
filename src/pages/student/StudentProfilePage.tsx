@@ -372,7 +372,7 @@ export function StudentProfilePage() {
                   </a>
                 )}
                 <label className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-1.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer">
-                  <Upload className="h-3.5 w-3.5 text-gold" />
+                  <Upload className="h-3.5 w-3.5" />
                   Cambiar CV
                   <input
                     type="file"

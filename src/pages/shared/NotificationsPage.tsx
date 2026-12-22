@@ -61,7 +61,7 @@ export function NotificationsPage({ role }: { role: UserRole }) {
                     className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                       n.isRead
                         ? 'bg-surface-subtle text-text-muted'
-                        : 'bg-navy text-gold'
+                        : 'bg-gold-soft border border-gold-border text-gold'
                     }`}
                   >
                     <Bell className="h-4 w-4" />

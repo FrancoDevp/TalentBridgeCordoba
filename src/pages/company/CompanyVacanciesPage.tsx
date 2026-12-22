@@ -25,7 +25,7 @@ export function CompanyVacanciesPage() {
             to="/empresa/vacantes/nueva"
             className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
           >
-            <PlusCircle className="h-4 w-4 text-gold" />
+            <PlusCircle className="h-4 w-4" />
             {t.companyNav.newVacancy}
           </Link>
         </div>

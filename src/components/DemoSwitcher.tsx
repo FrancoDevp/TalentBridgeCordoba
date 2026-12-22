@@ -221,7 +221,7 @@ export function DemoSwitcher() {
         onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-2 rounded-full border border-gold-border bg-navy px-4 py-2.5 text-xs font-semibold text-navy-fg shadow-lg hover:bg-navy-hover transition-all cursor-pointer"
       >
-        <SlidersHorizontal className="h-3.5 w-3.5 text-gold" />
+        <SlidersHorizontal className="h-3.5 w-3.5" />
         <span>
           {t.nav.demoMode} · {isV1 ? 'V1' : 'V2'}
         </span>

@@ -165,7 +165,7 @@ export const translations = {
       languages: 'Idiomas',
       addLanguage: '+ Agregar idioma',
       native: 'Nativo',
-      skillsTitle: '¿Qué sabés hacer?',
+      skillsTitle: 'Tus habilidades y herramientas',
       skillsSubtitle: 'Cuantificá tus habilidades y herramientas en una escala del 1 al 10. Si no figura en el listado, podés agregarla manualmente.',
       scaleBasic: '1 Básico',
       scaleMid: '5 Autónomo',

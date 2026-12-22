@@ -270,7 +270,7 @@ export function AdminInboxPage() {
                             onClick={() => validateApplication(app.id)}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                           >
-                            <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                             {t.admin.validateAndSend}
                           </button>
                         </div>
@@ -350,7 +350,7 @@ export function AdminInboxPage() {
                             }}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                           >
-                            <Calendar className="h-3.5 w-3.5 text-gold" />
+                            <Calendar className="h-3.5 w-3.5" />
                             {t.admin.scheduleInterview}
                           </button>
                         )}
@@ -363,7 +363,7 @@ export function AdminInboxPage() {
                             }
                             className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
                           >
-                            <Send className="h-3.5 w-3.5 text-gold" />
+                            <Send className="h-3.5 w-3.5" />
                             {t.admin.sendFeedbackToStudent}
                           </button>
                         )}

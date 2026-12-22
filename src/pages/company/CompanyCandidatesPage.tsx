@@ -204,7 +204,7 @@ export function CompanyCandidatesPage() {
                 onClick={() => setCompareOpen(true)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
               >
-                <Columns3 className="h-3.5 w-3.5 text-gold" />
+                <Columns3 className="h-3.5 w-3.5" />
                 {t.company.compareBtn} ({compareIds.length})
               </button>
               <button
@@ -476,7 +476,7 @@ export function CompanyCandidatesPage() {
                       download={activeRow.student.customCvFilename}
                       className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
                     >
-                      <Download className="h-3.5 w-3.5 text-gold" />
+                      <Download className="h-3.5 w-3.5" />
                       CV adjunto ({activeRow.student.customCvFilename.slice(0, 18)})
                     </a>
                   )}
@@ -489,7 +489,11 @@ export function CompanyCandidatesPage() {
                         : 'bg-navy text-navy-fg hover:bg-navy-hover'
                     }`}
                   >
-                    <Download className="h-3.5 w-3.5 text-gold" />
+                    <Download
+                      className={`h-3.5 w-3.5 ${
+                        activeRow.student.customCvDataUrl ? 'text-gold' : ''
+                      }`}
+                    />
                     {activeRow.student.customCvDataUrl
                       ? 'Ficha Talent Bridge (PDF)'
                       : t.company.downloadCv}
@@ -737,7 +741,7 @@ export function CompanyCandidatesPage() {
                 onClick={handleConfirmDecision}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
+                <CheckCircle2 className="h-3.5 w-3.5" />
                 {t.company.confirmDecision}
               </button>
             </div>
