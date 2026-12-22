@@ -17,6 +17,7 @@ export function DemoSwitcher() {
   const [open, setOpen] = useState(false);
   const {
     state,
+    supabaseConnected,
     activeStudent,
     activeCompany,
     setActiveRole,
@@ -46,8 +47,12 @@ export function DemoSwitcher() {
               <p className="text-xs font-bold uppercase tracking-wider text-gold">
                 {t.common.demoBannerTitle}
               </p>
-              <p className="text-[11px] text-text-muted">
-                {currentNow.toLocaleDateString()}
+              <p className="text-[11px] text-text-muted flex items-center gap-1.5">
+                <span>{currentNow.toLocaleDateString()}</span>
+                <span>·</span>
+                <span className={supabaseConnected ? 'text-success font-semibold' : ''}>
+                  {supabaseConnected ? 'Supabase conectado' : 'Modo local'}
+                </span>
               </p>
             </div>
             <button

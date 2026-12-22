@@ -5,6 +5,7 @@ import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { normalizeSkillSlug } from '../../lib/matching';
 import { downloadStudentCvPdf, getStudentCvPdfFilename } from '../../lib/cvPdfGenerator';
+import { uploadCustomCvToStorage } from '../../lib/supabaseRepo';
 import type { Modality, ProgramType, StudentProfile } from '../../types/domain';
 
 const MODALITIES: Modality[] = ['presencial', 'hibrida', 'remota'];
@@ -71,7 +72,7 @@ export function StudentProfilePage() {
     });
   };
 
-  const handleUploadCustomCv = (file: File | undefined) => {
+  const handleUploadCustomCv = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
       setUploadError('El archivo supera el límite de 10 MB.');
@@ -79,6 +80,21 @@ export function StudentProfilePage() {
     }
     setUploadError(null);
 
+    // Try uploading to Supabase Storage first if configured
+    const remoteUrl = await uploadCustomCvToStorage(draft.id, file);
+    if (remoteUrl) {
+      const updated: StudentProfile = {
+        ...draft,
+        cvFilename: file.name,
+        customCvFilename: file.name,
+        customCvDataUrl: remoteUrl,
+      };
+      setDraft(updated);
+      updateStudentProfile(updated);
+      return;
+    }
+
+    // Fallback to localStorage / session URL when running offline/local
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = typeof reader.result === 'string' ? reader.result : undefined;
@@ -86,7 +102,6 @@ export function StudentProfilePage() {
         ...draft,
         cvFilename: file.name,
         customCvFilename: file.name,
-        // Keep base64 dataUrl in localStorage if <= 3 MB; otherwise keep filename + object URL for session
         customCvDataUrl:
           file.size <= 3 * 1024 * 1024 ? dataUrl : URL.createObjectURL(file),
       };
