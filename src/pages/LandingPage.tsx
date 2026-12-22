@@ -168,10 +168,16 @@ export function LandingPage() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/75"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 via-65% to-black/60"
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:py-16 xl:px-16">
+        {/* Silky bottom dissolve from dark hero into the next section's surface (eliminates hard edge in Light & Dark) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 sm:h-36 bg-gradient-to-b from-transparent via-bg-band/55 to-bg-band"
+        />
+
+        <div className="relative z-20 mx-auto grid w-full max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pt-12 pb-24 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:pt-16 lg:pb-28 xl:px-16">
           {/* Left editorial column (crisp ivory/white over dark-scrimmed video) */}
           <div className="lg:col-span-6 space-y-6">
             <h1 className="font-academic text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-[#FAF8F3] sm:text-5xl xl:text-[3.75rem] drop-shadow-[0_2px_14px_rgba(0,0,0,0.45)]">
@@ -215,8 +221,8 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Editorial Metrics Band — Hairline dividers + tabular-nums */}
-      <section className="border-y border-border bg-bg-band">
+      {/* Editorial Metrics Band — Seamless entry from hero gradient, hairline dividers + tabular-nums */}
+      <section className="border-b border-border bg-bg-band">
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-12 xl:px-16">
           <div className="lg:col-span-5">
             <h2 className="font-academic text-xl font-medium leading-snug text-text sm:text-2xl max-w-[38ch]">
