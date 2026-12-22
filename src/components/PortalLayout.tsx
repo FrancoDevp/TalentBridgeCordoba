@@ -17,6 +17,7 @@ import { TalentBridgeLogo } from './TalentBridgeLogo';
 import { GlobalControls } from './GlobalControls';
 import { DemoSwitcher } from './DemoSwitcher';
 import { useApp } from '../store/AppContext';
+import { useAuth } from '../store/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
 import type { UserRole } from '../types/domain';
 
@@ -36,8 +37,18 @@ export function PortalLayout({
   children: React.ReactNode;
 }) {
   const { state, activeStudent, activeCompany } = useApp();
+  const { authEnabled, signOut } = useAuth();
   const { t } = useI18n();
   const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    if (authEnabled) {
+      await signOut();
+      navigate('/ingresar', { replace: true });
+    } else {
+      navigate('/');
+    }
+  };
 
   const unreadCount = state.notifications.filter(
     (n) =>
@@ -137,7 +148,7 @@ export function PortalLayout({
           <GlobalControls />
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => void handleLogout()}
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-medium text-text-muted hover:border-danger/40 hover:bg-danger-soft hover:text-danger transition-colors duration-200 cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
@@ -158,7 +169,7 @@ export function PortalLayout({
             <GlobalControls />
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => void handleLogout()}
               aria-label={t.nav.logout}
               title={t.nav.logout}
               className="rounded-lg border border-border p-1.5 text-text-muted hover:text-danger hover:bg-danger-soft transition-colors duration-200 cursor-pointer"

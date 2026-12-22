@@ -6,6 +6,7 @@ import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
 import { buildCancelMatchMailto } from '../../lib/cancelMailto';
+import { sanitizeSafeUrl } from '../../lib/security';
 import type { ApplicationStatus } from '../../types/domain';
 
 function getFlowStepIndex(status: ApplicationStatus): number {
@@ -161,11 +162,11 @@ export function StudentApplicationsPage() {
                           {new Date(app.interviewAt).toLocaleString()}
                         </p>
                       </div>
-                      {app.interviewLink && (
+                      {sanitizeSafeUrl(app.interviewLink) && (
                         <a
-                          href={app.interviewLink}
+                          href={sanitizeSafeUrl(app.interviewLink)!}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
                         >
                           <span>Abrir reunión</span>

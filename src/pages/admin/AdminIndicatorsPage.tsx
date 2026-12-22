@@ -4,6 +4,7 @@ import { PortalLayout } from '../../components/PortalLayout';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
+import { sanitizeCsvCell } from '../../lib/security';
 
 function MetricBarCard({
   title,
@@ -131,7 +132,13 @@ export function AdminIndicatorsPage() {
       .map((a) => {
         const s = state.students.find((x) => x.id === a.studentId);
         const v = state.vacancies.find((x) => x.id === a.vacancyId);
-        return `"${a.id}","${s ? `${s.firstName} ${s.lastName}` : ''}","${v?.title ?? ''}","${a.status}","${a.feedbackReasons.join(';')}"`;
+        return [
+          sanitizeCsvCell(a.id),
+          sanitizeCsvCell(s ? `${s.firstName} ${s.lastName}` : ''),
+          sanitizeCsvCell(v?.title ?? ''),
+          sanitizeCsvCell(a.status),
+          sanitizeCsvCell(a.feedbackReasons.join(';')),
+        ].join(',');
       })
       .join('\n');
     const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8' });

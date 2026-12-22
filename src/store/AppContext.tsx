@@ -11,7 +11,9 @@ import {
   UNIVERSITIES,
 } from '../data/seedData';
 import { normalizeSkillSlug } from '../lib/matching';
+import { clampText, MAX_CSV_IMPORT_ROWS, sanitizeSafeUrl } from '../lib/security';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { useAuth } from './AuthContext';
 import {
   fetchAllFromSupabase,
   markAllNotificationsReadInDb,
@@ -66,7 +68,62 @@ function buildInitialState(): PersistedState {
   };
 }
 
+const EMPTY_STUDENT_FALLBACK: StudentProfile = {
+  id: '',
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  country: '',
+  career: '',
+  universityId: UNIVERSITIES[0].id,
+  programType: 'practica_pre_profesional',
+  languages: [],
+  skills: [],
+  cvFilename: '',
+  cvSummary: '',
+  availableFrom: '',
+  availableTo: '',
+  hoursPerWeek: 20,
+  modalities: [],
+  docsReady: false,
+  privacyConsentAt: null,
+  profileStatus: 'draft',
+};
+
+const EMPTY_COMPANY_FALLBACK: CompanyProfile = {
+  id: '',
+  name: '',
+  clusterId: CLUSTERS[0].id,
+  contactName: '',
+  contactEmail: '',
+  contactPhone: '',
+  description: '',
+  size: '',
+  location: '',
+};
+
+function buildEmptySecureState(): PersistedState {
+  return {
+    students: [],
+    companies: [],
+    vacancies: [],
+    applications: [],
+    notifications: [],
+    skillsCatalog: BASE_SKILLS_CATALOG,
+    workflowConfig: INITIAL_WORKFLOW_CONFIG,
+    activeRole: 'student',
+    activeStudentId: '',
+    activeCompanyId: '',
+    simulatedDaysOffset: 0,
+  };
+}
+
 function loadState(): PersistedState {
+  // Never hydrate PII from localStorage when real Supabase Auth is active
+  if (isSupabaseConfigured) {
+    return buildEmptySecureState();
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return buildInitialState();
@@ -132,46 +189,57 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const { authEnabled, session, profile, linkStudentProfile } = useAuth();
   const [state, setState] = useState<PersistedState>(() => loadState());
   const [supabaseConnected, setSupabaseConnected] = useState(false);
 
-  // Hydrate live data from Supabase if .env.local is configured
+  // Hydrate RLS-scoped live data from Supabase whenever authenticated user changes
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
+    if (!authEnabled) return;
+
+    if (!session || !profile) {
+      setSupabaseConnected(false);
+      setState(buildEmptySecureState());
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+
     let active = true;
     fetchAllFromSupabase().then((remote) => {
       if (!active || !remote) return;
       setSupabaseConnected(true);
       setState((prev) => ({
         ...prev,
-        students: remote.students.length > 0 ? remote.students : prev.students,
-        companies: remote.companies.length > 0 ? remote.companies : prev.companies,
-        vacancies: remote.vacancies.length > 0 ? remote.vacancies : prev.vacancies,
-        applications: remote.applications.length > 0 ? remote.applications : prev.applications,
-        notifications: remote.notifications.length > 0 ? remote.notifications : prev.notifications,
-        skillsCatalog: remote.skillsCatalog.length > 0 ? remote.skillsCatalog : prev.skillsCatalog,
-        activeStudentId:
-          remote.students.some((s) => s.id === prev.activeStudentId)
-            ? prev.activeStudentId
-            : remote.students[0]?.id ?? prev.activeStudentId,
-        activeCompanyId:
-          remote.companies.some((c) => c.id === prev.activeCompanyId)
-            ? prev.activeCompanyId
-            : remote.companies[0]?.id ?? prev.activeCompanyId,
+        students: remote.students,
+        companies: remote.companies,
+        vacancies: remote.vacancies,
+        applications: remote.applications,
+        notifications: remote.notifications,
+        skillsCatalog:
+          remote.skillsCatalog.length > 0 ? remote.skillsCatalog : BASE_SKILLS_CATALOG,
+        activeRole: profile.role,
+        activeStudentId: profile.studentId ?? remote.students[0]?.id ?? '',
+        activeCompanyId: profile.companyId ?? remote.companies[0]?.id ?? '',
       }));
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [authEnabled, session, profile]);
 
   useEffect(() => {
+    // Only persist to localStorage in offline local mode (never store PII locally in Auth mode)
+    if (authEnabled) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // ignore quota errors
     }
-  }, [state]);
+  }, [state, authEnabled]);
 
   // Fixed anchor date matching seed data (2026-08-22) + simulated offset
   const currentNow = useMemo(() => {
@@ -181,9 +249,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state.simulatedDaysOffset]);
 
   const activeStudent =
-    state.students.find((s) => s.id === state.activeStudentId) ?? state.students[0];
+    state.students.find((s) => s.id === state.activeStudentId) ??
+    state.students[0] ??
+    EMPTY_STUDENT_FALLBACK;
   const activeCompany =
-    state.companies.find((c) => c.id === state.activeCompanyId) ?? state.companies[0];
+    state.companies.find((c) => c.id === state.activeCompanyId) ??
+    state.companies[0] ??
+    EMPTY_COMPANY_FALLBACK;
 
   const makeDueIso = (days: number) => {
     const d = new Date(currentNow);
@@ -264,8 +336,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const newStudent: StudentProfile = {
       ...studentInput,
       id: `stu-${Date.now().toString(36)}`,
+      firstName: clampText(studentInput.firstName, 80),
+      lastName: clampText(studentInput.lastName, 80),
+      email: clampText(studentInput.email, 160),
+      phone: clampText(studentInput.phone, 40),
+      country: clampText(studentInput.country, 80),
+      career: clampText(studentInput.career, 160),
+      cvSummary: clampText(studentInput.cvSummary, 2000),
     };
-    void upsertStudent(newStudent);
+    void upsertStudent(newStudent).then(() => {
+      if (authEnabled && profile?.role === 'student' && !profile.studentId) {
+        return linkStudentProfile(newStudent.id);
+      }
+      return undefined;
+    });
     setState((prev) => {
       const nextNotifs = addNotification(prev.notifications, {
         targetRole: 'admin',
@@ -523,16 +607,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
       }
 
+      const safeDirectLink = sanitizeSafeUrl(directInterviewLink);
       const updatedApp: Application = {
         ...app,
         status: nextStatus,
         companyDecision: decision,
         feedbackReasons: reasons,
-        companyFeedbackText: feedbackText,
-        coordinatorFeedbackText: isDirectV2 ? feedbackText : app.coordinatorFeedbackText,
-        microTestPrompt: microTestPrompt ?? app.microTestPrompt,
+        companyFeedbackText: clampText(feedbackText, 2000),
+        coordinatorFeedbackText: isDirectV2
+          ? clampText(feedbackText, 2000)
+          : app.coordinatorFeedbackText,
+        microTestPrompt: microTestPrompt ? clampText(microTestPrompt, 1000) : app.microTestPrompt,
         interviewAt: directInterviewAt || app.interviewAt,
-        interviewLink: directInterviewLink || app.interviewLink,
+        interviewLink: safeDirectLink || app.interviewLink,
         lastActionAt: currentNow.toISOString(),
         slaDueAt: makeDueIso(3),
       };
@@ -578,13 +665,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
       }
 
+      const safeLink = sanitizeSafeUrl(interviewLink) ?? undefined;
+      const cleanNote = note ? clampText(note, 1000) : undefined;
       const updatedApp: Application = {
         ...app,
         status: 'entrevista_agendada',
         interviewAt,
-        interviewLink,
-        interviewNote: note,
-        coordinatorFeedbackText: note || app.companyFeedbackText,
+        interviewLink: safeLink,
+        interviewNote: cleanNote,
+        coordinatorFeedbackText: cleanNote || app.companyFeedbackText,
         rriNotified: true,
         lastActionAt: currentNow.toISOString(),
       };
@@ -705,10 +794,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const importedVacancies: Vacancy[] = [];
     const extraCompanies: CompanyProfile[] = [];
 
-    for (let i = 1; i < lines.length; i++) {
+    const maxIndex = Math.min(lines.length, MAX_CSV_IMPORT_ROWS + 1);
+    for (let i = 1; i < maxIndex; i++) {
       const cols = lines[i].split(',').map((c) => c.trim());
       if (cols.length < 9) continue;
-      const [empName, clusterName, title, area, slotsStr, modalityRaw, hoursStr, start, end, skillsRaw] = cols;
+      const [empRaw, clusterRaw, titleRaw, areaRaw, slotsStr, modalityRaw, hoursStr, start, end, skillsRaw] = cols;
+      const empName = clampText(empRaw, 120);
+      const clusterName = clampText(clusterRaw, 120);
+      const title = clampText(titleRaw, 160);
+      const area = clampText(areaRaw, 120);
+      if (!empName || !title) continue;
       const cluster =
         CLUSTERS.find((c) => c.name.toLowerCase().includes(clusterName.toLowerCase())) ??
         CLUSTERS[CLUSTERS.length - 1];
