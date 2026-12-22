@@ -5,6 +5,7 @@ import {
   CheckCheck,
   CheckCircle2,
   Download,
+  Eye,
   MessageSquareText,
   Send,
   ToggleLeft,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { MatchBadge, StatusBadge } from '../../components/Badges';
+import { CandidateSheetDrawer } from '../../components/CandidateSheetDrawer';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
@@ -49,6 +51,7 @@ export function AdminInboxPage() {
 
   const [fixModalAppId, setFixModalAppId] = useState<string | null>(null);
   const [fixNote, setFixNote] = useState('');
+  const [inspectAppId, setInspectAppId] = useState<string | null>(null);
 
   const [interviewModalAppId, setInterviewModalAppId] = useState<string | null>(null);
   const [interviewAt, setInterviewAt] = useState('2026-08-28T15:00');
@@ -254,14 +257,22 @@ export function AdminInboxPage() {
                         <span className="text-xs text-success font-medium">
                           ✓ Consentimiento de datos aceptado (visible completo para empresa)
                         </span>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setInspectAppId(app.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-gold-border bg-surface px-3.5 py-2 text-xs font-medium text-text hover:border-gold transition-colors duration-200 cursor-pointer"
+                          >
+                            <Eye className="h-3.5 w-3.5 text-gold" />
+                            Ver ficha completa
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
                               setFixModalAppId(app.id);
                               setFixNote('');
                             }}
-                            className="text-xs font-medium text-text-muted hover:text-warn transition-colors duration-200 cursor-pointer"
+                            className="px-2 py-2 text-xs font-medium text-text-muted hover:text-warn transition-colors duration-200 cursor-pointer"
                           >
                             {t.admin.requestFix}
                           </button>
@@ -340,7 +351,16 @@ export function AdminInboxPage() {
                         </div>
                       )}
 
-                      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+                        <button
+                          type="button"
+                          onClick={() => setInspectAppId(app.id)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-text hover:text-gold transition-colors duration-200 cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5 text-gold" />
+                          Ver ficha completa
+                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
                         {app.status === 'interes_empresa' && (
                           <button
                             type="button"
@@ -378,6 +398,7 @@ export function AdminInboxPage() {
                             Confirmar vinculación / convenio
                           </button>
                         )}
+                        </div>
                       </div>
                     </article>
                   );
@@ -387,6 +408,65 @@ export function AdminInboxPage() {
           </div>
         )}
       </div>
+
+      {/* Full Candidate Validation Sheet (Identical to what Companies see) */}
+      {inspectAppId &&
+        (() => {
+          const app = state.applications.find((a) => a.id === inspectAppId);
+          const student = app ? state.students.find((s) => s.id === app.studentId) : undefined;
+          const vacancy = app ? state.vacancies.find((v) => v.id === app.vacancyId) : undefined;
+          const company = vacancy
+            ? state.companies.find((c) => c.id === vacancy.companyId)
+            : undefined;
+          if (!app || !student || !vacancy) return null;
+          const match = calculateMatch(student, vacancy);
+
+          return (
+            <CandidateSheetDrawer
+              student={student}
+              application={app}
+              vacancy={vacancy}
+              companyName={company?.name}
+              match={match}
+              universities={universities}
+              subtitleLabel="Validación completa de ficha (vista idéntica a Empresa)"
+              onClose={() => setInspectAppId(null)}
+              footer={
+                app.status === 'en_validacion' ? (
+                  <div className="space-y-2.5">
+                    <p className="text-xs font-medium text-text-muted">
+                      Acción de validación (Coordinación)
+                    </p>
+                    <div className="flex flex-wrap items-center justify-end gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setInspectAppId(null);
+                          setFixModalAppId(app.id);
+                          setFixNote('');
+                        }}
+                        className="rounded-lg border border-border-strong px-4 py-2.5 text-xs font-medium text-text hover:border-warn hover:text-warn transition-colors duration-200 cursor-pointer"
+                      >
+                        {t.admin.requestFix}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          validateApplication(app.id);
+                          setInspectAppId(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-5 py-2.5 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200 cursor-pointer"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {t.admin.validateAndSend}
+                      </button>
+                    </div>
+                  </div>
+                ) : undefined
+              }
+            />
+          );
+        })()}
 
       {/* Modal: Request Profile Fix */}
       {fixModalAppId && (

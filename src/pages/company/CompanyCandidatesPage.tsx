@@ -2,24 +2,19 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
-  Calendar,
   CheckCircle2,
   Columns3,
-  Download,
-  Globe,
-  Mail,
   MessageSquare,
-  Phone,
   ThumbsDown,
   ThumbsUp,
   X,
 } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { MatchBadge, SkillBarCompare, StatusBadge } from '../../components/Badges';
+import { CandidateSheetDrawer } from '../../components/CandidateSheetDrawer';
 import { useApp } from '../../store/AppContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
-import { downloadStudentCvPdf } from '../../lib/cvPdfGenerator';
 import type { Application, MatchResult, StudentProfile } from '../../types/domain';
 
 interface CandidateRow {
@@ -36,7 +31,7 @@ export function CompanyCandidatesPage() {
     currentNow,
     submitCompanyDecision,
   } = useApp();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [params, setParams] = useSearchParams();
 
   const companyVacancies = useMemo(
@@ -172,10 +167,6 @@ export function CompanyCandidatesPage() {
         isV2Direct && decisionModal.decision === 'ok' ? directInterviewLink.trim() : undefined,
     });
     setDecisionModal(null);
-  };
-
-  const downloadSimulatedCv = (student: StudentProfile) => {
-    downloadStudentCvPdf({ student, universities, locale });
   };
 
   const daysRemaining = selectedVacancy
@@ -419,164 +410,18 @@ export function CompanyCandidatesPage() {
         </div>
       </div>
 
-      {/* SLIDE-OVER DRAWER: "CV en 1 vistazo" — Clean hairlines, zero nested card cages */}
-      {activeRow && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]">
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="relative h-full w-full max-w-xl overflow-y-auto border-l border-border bg-surface p-7 pb-16 shadow-2xl space-y-6"
-          >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-border pb-5">
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-gold">{t.company.drawerTitle}</p>
-                <h2 className="font-academic text-2xl font-medium text-text">
-                  {activeRow.student.firstName} {activeRow.student.lastName}
-                </h2>
-                <p className="text-xs text-text-muted">
-                  {activeRow.student.career} ·{' '}
-                  {universities.find((u) => u.id === activeRow.student.universityId)?.name ??
-                    activeRow.student.universityOther}{' '}
-                  ({activeRow.student.country})
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-2">
-                  <MatchBadge score={activeRow.match.score} label={activeRow.match.label} />
-                  <StatusBadge status={activeRow.application.status} />
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDrawerAppId(null)}
-                className="rounded-lg p-1.5 text-text-muted hover:bg-surface-subtle hover:text-text transition-colors duration-200 cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Direct Contact & CV (Unmasked per student consent) */}
-            <div className="space-y-4 border-b border-border pb-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1.5 text-xs">
-                  <p className="flex items-center gap-2 font-medium text-text">
-                    <Mail className="h-3.5 w-3.5 text-gold" />
-                    <a href={`mailto:${activeRow.student.email}`} className="hover:underline">
-                      {activeRow.student.email}
-                    </a>
-                  </p>
-                  <p className="tabular-nums-clean flex items-center gap-2 font-medium text-text">
-                    <Phone className="h-3.5 w-3.5 text-gold" />
-                    <span>{activeRow.student.phone}</span>
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {activeRow.student.customCvDataUrl && activeRow.student.customCvFilename && (
-                    <a
-                      href={activeRow.student.customCvDataUrl}
-                      download={activeRow.student.customCvFilename}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 text-xs font-medium text-navy-fg hover:bg-navy-hover transition-colors duration-200"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      CV adjunto ({activeRow.student.customCvFilename.slice(0, 18)})
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => downloadSimulatedCv(activeRow.student)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer ${
-                      activeRow.student.customCvDataUrl
-                        ? 'border border-gold-border bg-surface text-text hover:border-gold'
-                        : 'bg-navy text-navy-fg hover:bg-navy-hover'
-                    }`}
-                  >
-                    <Download
-                      className={`h-3.5 w-3.5 ${
-                        activeRow.student.customCvDataUrl ? 'text-gold' : ''
-                      }`}
-                    />
-                    {activeRow.student.customCvDataUrl
-                      ? 'Ficha Talent Bridge (PDF)'
-                      : t.company.downloadCv}
-                  </button>
-                </div>
-              </div>
-              <p className="text-sm leading-relaxed text-text-muted max-w-[58ch]">
-                {activeRow.student.cvSummary}
-              </p>
-            </div>
-
-            {/* Availability & Languages Strip (hairline split) */}
-            <div className="grid grid-cols-1 gap-4 border-b border-border pb-6 sm:grid-cols-2 sm:divide-x sm:divide-border text-xs">
-              <div className="space-y-1 sm:pr-4">
-                <p className="font-medium text-text-muted flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5 text-gold" />
-                  Disponibilidad
-                </p>
-                <p className="tabular-nums-clean font-medium text-text">
-                  {activeRow.student.availableFrom} → {activeRow.student.availableTo}
-                </p>
-                <p className="text-text-muted">
-                  {activeRow.student.hoursPerWeek} h/sem ·{' '}
-                  {activeRow.student.modalities.map((m) => t.modalities[m]).join(', ')}
-                </p>
-              </div>
-              <div className="space-y-1 sm:pl-4">
-                <p className="font-medium text-text-muted flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5 text-gold" />
-                  {t.onboarding.languages}
-                </p>
-                <p className="text-text leading-relaxed">
-                  {activeRow.student.languages
-                    .map((l) => `${l.language} (${l.isNative ? t.onboarding.native : l.level})`)
-                    .join(' · ')}
-                </p>
-              </div>
-            </div>
-
-            {/* Visual 1-10 Comparison: Required vs. Has */}
-            <div className="space-y-4 border-b border-border pb-6">
-              <h3 className="text-xs font-medium text-text-muted">
-                {t.company.skillCompareTitle}
-              </h3>
-              <div className="space-y-3.5">
-                {activeRow.match.skillComparisons.map((item) => (
-                  <SkillBarCompare key={item.slug} item={item} />
-                ))}
-              </div>
-            </div>
-
-            {/* Extra skills added by student */}
-            {activeRow.match.extraStudentSkills.length > 0 && (
-              <div className="space-y-2 border-b border-border pb-6">
-                <h3 className="text-xs font-medium text-text-muted">
-                  {t.company.extraSkillsTitle}
-                </h3>
-                <p className="tabular-nums-clean text-xs leading-6 text-text">
-                  {activeRow.match.extraStudentSkills.map((s, idx) => (
-                    <span key={s.slug}>
-                      {s.displayName}{' '}
-                      <strong className="font-medium text-gold">{s.level}/10</strong>
-                      {idx < activeRow.match.extraStudentSkills.length - 1 && (
-                        <span aria-hidden="true" className="mx-2 text-border-strong">·</span>
-                      )}
-                    </span>
-                  ))}
-                </p>
-              </div>
-            )}
-
-            {/* Existing company feedback if already decided */}
-            {activeRow.application.companyFeedbackText && (
-              <div className="border-l-2 border-gold pl-4 space-y-1">
-                <p className="text-xs font-medium text-gold">Feedback enviado</p>
-                <p className="text-sm leading-relaxed text-text-muted">
-                  {activeRow.application.companyFeedbackText}
-                </p>
-              </div>
-            )}
-
-            {/* 3 Clear Decision Buttons */}
-            <div className="space-y-3 pt-1">
+      {/* SLIDE-OVER DRAWER: Shared Full Candidate Sheet (identical to Lisandro's validation sheet) */}
+      {activeRow && selectedVacancy && (
+        <CandidateSheetDrawer
+          student={activeRow.student}
+          application={activeRow.application}
+          vacancy={selectedVacancy}
+          companyName={activeCompany.name}
+          match={activeRow.match}
+          universities={universities}
+          onClose={() => setDrawerAppId(null)}
+          footer={
+            <div className="space-y-3">
               <h3 className="text-xs font-medium text-text-muted">{t.company.decisionTitle}</h3>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 <button
@@ -605,8 +450,8 @@ export function CompanyCandidatesPage() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {/* MANDATORY FEEDBACK MODAL (Selectable reasons + Required detailed text) */}
