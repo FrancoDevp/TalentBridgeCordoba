@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -24,6 +24,20 @@ export function LandingPage() {
   const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState<LandingSectionId | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      video.pause();
+    } else {
+      video.play().catch(() => {
+        // Autoplay might be blocked by browser policy; muted+playsInline handles standard cases
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 14);
@@ -77,12 +91,12 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col">
-      {/* Seamless Header at y=0, crisp frosted separation on scroll */}
+      {/* Seamless Fixed Header at y=0 over full-bleed video hero, frosted surface on scroll */}
       <header
-        className={`sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed top-0 inset-x-0 z-40 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled
             ? 'border-b border-border bg-surface/92 shadow-xs backdrop-blur-md'
-            : 'border-b border-transparent bg-bg/80 backdrop-blur-xs'
+            : 'border-b border-transparent bg-transparent'
         }`}
       >
         <div className="mx-auto flex h-18 max-w-[1600px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 xl:px-16">
@@ -132,17 +146,32 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section — Clean architectural proportion, zero tiny text (<13px), breathing arch */}
-      <section className="relative overflow-hidden bg-bg">
-        <div
+      {/* Hero Section — Full-width subtle background video from y=0 matching the exact hero frame */}
+      <section className="relative w-full overflow-hidden bg-bg pt-18">
+        {/* Full-bleed high-resolution background video (native aspect ratio via object-cover, no distortion) */}
+        <video
+          ref={heroVideoRef}
+          src="/hero-bg.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/4 h-[28rem] w-[28rem] rounded-full opacity-40 blur-3xl dark:opacity-20"
-          style={{
-            background: 'radial-gradient(circle, rgba(211, 166, 86, 0.24), transparent 72%)',
-          }}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-[0.22] dark:opacity-[0.34]"
         />
 
-        <div className="relative mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:pt-14 lg:pb-24 xl:px-16">
+        {/* Subtle directional & edge atmospheric veil preserving crisp typography contrast in Light & Dark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-bg/85 via-bg/55 to-bg/65 dark:from-bg/80 dark:via-bg/45 dark:to-bg/60"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/45 via-transparent to-bg"
+        />
+
+        <div className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12 lg:pt-14 lg:pb-24 xl:px-16">
           {/* Left editorial column */}
           <div className="lg:col-span-6 space-y-6">
             {/* Clean title line with Córdoba & Global flags (no star, >= 13px) */}
