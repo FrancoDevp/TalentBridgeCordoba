@@ -446,3 +446,140 @@ export async function openCustomCvSecurely(
   document.body.removeChild(link);
   return true;
 }
+
+// === STUDENT ACCOUNT VERIFICATION & INVITE CODES (Admin only via RLS/RPC) ===
+
+export interface PendingUserAccount {
+  id: string;
+  email: string;
+  fullName: string;
+  accountStatus: 'pending_approval' | 'approved' | 'rejected';
+  invitedByCode: string | null;
+  verificationNote: string | null;
+  createdAt: string;
+}
+
+export interface InviteCodeRecord {
+  code: string;
+  label: string;
+  universityId: string | null;
+  maxUses: number;
+  usedCount: number;
+  expiresAt: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export async function fetchPendingAccountsFromSupabase(): Promise<PendingUserAccount[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('id, email, full_name, account_status, invited_by_code, verification_note, created_at')
+    .eq('role', 'student')
+    .order('created_at', { ascending: false });
+
+  if (error || !data) {
+    console.warn('[Supabase] No se pudieron cargar cuentas de estudiantes:', error?.message);
+    return [];
+  }
+
+  return data.map((r: any) => ({
+    id: r.id,
+    email: r.email ?? 'Sin correo registrado',
+    fullName: r.full_name || 'Sin nombre',
+    accountStatus:
+      r.account_status === 'pending_approval' ||
+      r.account_status === 'rejected' ||
+      r.account_status === 'approved'
+        ? r.account_status
+        : 'approved',
+    invitedByCode: r.invited_by_code ?? null,
+    verificationNote: r.verification_note ?? null,
+    createdAt: r.created_at,
+  }));
+}
+
+export async function setAccountStatusInDb(
+  userId: string,
+  status: 'pending_approval' | 'approved' | 'rejected',
+  note?: string
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase no está configurado.' };
+  const { error } = await supabase.rpc('admin_set_account_status', {
+    p_user_id: userId,
+    p_status: status,
+    p_note: note?.trim() || null,
+  });
+  if (error) {
+    console.warn('[Supabase] Error al actualizar estado de cuenta:', error.message);
+    return { error: error.message };
+  }
+  return { error: null };
+}
+
+export async function fetchInviteCodesFromSupabase(): Promise<InviteCodeRecord[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('invite_codes')
+    .select('code, label, university_id, max_uses, used_count, expires_at, active, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error || !data) {
+    console.warn('[Supabase] No se pudieron cargar códigos de invitación:', error?.message);
+    return [];
+  }
+
+  return data.map((r: any) => ({
+    code: r.code,
+    label: r.label,
+    universityId: r.university_id ?? null,
+    maxUses: r.max_uses,
+    usedCount: r.used_count,
+    expiresAt: r.expires_at ?? null,
+    active: Boolean(r.active),
+    createdAt: r.created_at,
+  }));
+}
+
+export async function createInviteCodeInDb(input: {
+  code: string;
+  label: string;
+  maxUses: number;
+  expiresAt?: string | null;
+}): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase no está configurado.' };
+  const cleanCode = input.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (cleanCode.length < 4) {
+    return { error: 'El código debe tener al menos 4 caracteres alfanuméricos.' };
+  }
+  const { error } = await supabase.from('invite_codes').insert({
+    code: cleanCode,
+    label: input.label.trim().slice(0, 120),
+    max_uses: Math.max(1, Math.min(1000, Math.round(input.maxUses))),
+    expires_at: input.expiresAt || null,
+    active: true,
+  });
+  if (error) {
+    console.warn('[Supabase] Error al crear código:', error.message);
+    return {
+      error: error.code === '23505' ? 'Ese código ya existe.' : error.message,
+    };
+  }
+  return { error: null };
+}
+
+export async function toggleInviteCodeActiveInDb(
+  code: string,
+  active: boolean
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase no está configurado.' };
+  const { error } = await supabase
+    .from('invite_codes')
+    .update({ active })
+    .eq('code', code);
+  if (error) {
+    console.warn('[Supabase] Error al actualizar código:', error.message);
+    return { error: error.message };
+  }
+  return { error: null };
+}

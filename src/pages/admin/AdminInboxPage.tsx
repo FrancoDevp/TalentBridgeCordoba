@@ -5,21 +5,39 @@ import {
   Calendar,
   CheckCheck,
   CheckCircle2,
+  Copy,
   Download,
   Eye,
+  KeyRound,
   MessageSquareText,
+  Pause,
+  Play,
+  Plus,
   Send,
+  ShieldCheck,
+  UserCheck,
+  UserX,
   X,
 } from 'lucide-react';
 import { PortalLayout } from '../../components/PortalLayout';
 import { MatchBadge, StatusBadge } from '../../components/Badges';
 import { CandidateSheetDrawer } from '../../components/CandidateSheetDrawer';
 import { useApp } from '../../store/AppContext';
+import { useAuth } from '../../store/AuthContext';
 import { useI18n } from '../../i18n/I18nContext';
 import { calculateMatch } from '../../lib/matching';
 import { downloadStudentCvPdf } from '../../lib/cvPdfGenerator';
 import { sanitizeSafeUrl } from '../../lib/security';
-import { openCustomCvSecurely } from '../../lib/supabaseRepo';
+import {
+  createInviteCodeInDb,
+  fetchInviteCodesFromSupabase,
+  fetchPendingAccountsFromSupabase,
+  openCustomCvSecurely,
+  setAccountStatusInDb,
+  toggleInviteCodeActiveInDb,
+  type InviteCodeRecord,
+  type PendingUserAccount,
+} from '../../lib/supabaseRepo';
 
 export function AdminInboxPage() {
   const {
@@ -32,10 +50,96 @@ export function AdminInboxPage() {
     sendFeedbackByCoord,
     confirmPlacement,
   } = useApp();
+  const { authEnabled, profile } = useAuth();
   const { t, locale } = useI18n();
   const [params, setParams] = useSearchParams();
 
-  const activeTab = params.get('tab') === 'responses' ? 'responses' : 'validation';
+  const rawTab = params.get('tab');
+  const activeTab: 'validation' | 'responses' | 'accounts' =
+    rawTab === 'responses' ? 'responses' : rawTab === 'accounts' ? 'accounts' : 'validation';
+
+  const isAdminInAuth = authEnabled && profile?.role === 'admin';
+  const [accounts, setAccounts] = useState<PendingUserAccount[]>([]);
+  const [inviteCodes, setInviteCodes] = useState<InviteCodeRecord[]>([]);
+  const [accountsLoading, setAccountsLoading] = useState(false);
+  const [accountNotes, setAccountNotes] = useState<Record<string, string>>({});
+  const [accountActionMsg, setAccountActionMsg] = useState<string | null>(null);
+  const [newCode, setNewCode] = useState('');
+  const [newCodeLabel, setNewCodeLabel] = useState('');
+  const [newCodeMaxUses, setNewCodeMaxUses] = useState(50);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const loadAccountsAndCodes = async () => {
+    if (!isAdminInAuth) return;
+    setAccountsLoading(true);
+    const [accList, codeList] = await Promise.all([
+      fetchPendingAccountsFromSupabase(),
+      fetchInviteCodesFromSupabase(),
+    ]);
+    setAccounts(accList);
+    setInviteCodes(codeList);
+    setAccountsLoading(false);
+  };
+
+  useEffect(() => {
+    if (!isAdminInAuth) return;
+    void loadAccountsAndCodes();
+  }, [isAdminInAuth]);
+
+  const pendingAccounts = accounts.filter((a) => a.accountStatus === 'pending_approval');
+  const reviewedAccounts = accounts.filter((a) => a.accountStatus !== 'pending_approval');
+
+  const handleSetAccountStatus = async (
+    userId: string,
+    status: 'approved' | 'rejected'
+  ) => {
+    const note = accountNotes[userId] ?? '';
+    const res = await setAccountStatusInDb(userId, status, note);
+    if (res.error) {
+      setAccountActionMsg(`Error: ${res.error}`);
+      return;
+    }
+    setAccountActionMsg(
+      status === 'approved'
+        ? 'Cuenta aprobada correctamente. El estudiante ya puede ingresar.'
+        : 'Cuenta rechazada correctamente.'
+    );
+    await loadAccountsAndCodes();
+    setTimeout(() => setAccountActionMsg(null), 3500);
+  };
+
+  const handleCreateInviteCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCode.trim() || !newCodeLabel.trim()) return;
+    const res = await createInviteCodeInDb({
+      code: newCode,
+      label: newCodeLabel,
+      maxUses: newCodeMaxUses,
+    });
+    if (res.error) {
+      setAccountActionMsg(`Error: ${res.error}`);
+      return;
+    }
+    setNewCode('');
+    setNewCodeLabel('');
+    setNewCodeMaxUses(50);
+    setAccountActionMsg('Código de invitación creado.');
+    await loadAccountsAndCodes();
+    setTimeout(() => setAccountActionMsg(null), 3500);
+  };
+
+  const handleToggleCode = async (code: string, active: boolean) => {
+    const res = await toggleInviteCodeActiveInDb(code, active);
+    if (!res.error) {
+      await loadAccountsAndCodes();
+    }
+  };
+
+  const handleCopyCode = (code: string) => {
+    navigator.clipboard?.writeText(code).catch(() => {});
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
 
   const pendingValidations = state.applications.filter((a) => a.status === 'en_validacion');
   const companyReplies = state.applications.filter(
@@ -195,6 +299,22 @@ export function AdminInboxPage() {
             >
               {t.admin.tabResponses} ({companyReplies.length})
             </button>
+            {isAdminInAuth && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'accounts'}
+                onClick={() => setParams({ tab: 'accounts' })}
+                className={`tabular-nums-clean inline-flex items-center gap-1.5 rounded-md px-4 py-1.5 transition-colors duration-200 cursor-pointer ${
+                  activeTab === 'accounts'
+                    ? 'bg-navy text-navy-fg'
+                    : 'text-text-muted hover:text-text'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                <span>Cuentas por aprobar ({pendingAccounts.length})</span>
+              </button>
+            )}
           </div>
 
           {activeTab === 'validation' && pendingValidations.length > 1 && (
@@ -439,6 +559,273 @@ export function AdminInboxPage() {
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {/* TAB 3: Student Account Verification & RRI Invite Codes (Admin Auth mode) */}
+        {activeTab === 'accounts' && isAdminInAuth && (
+          <div className="space-y-8 min-w-0">
+            {accountActionMsg && (
+              <div
+                role="status"
+                aria-live="polite"
+                className={`rounded-xl border px-4 py-3 text-xs font-medium ${
+                  accountActionMsg.startsWith('Error:')
+                    ? 'border-danger/40 bg-danger-soft text-danger'
+                    : 'border-success/40 bg-success-soft text-success'
+                }`}
+              >
+                {accountActionMsg}
+              </div>
+            )}
+
+            {/* Pending Accounts Section */}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <div>
+                  <h2 className="font-academic text-lg font-medium text-text">
+                    Solicitudes de acceso pendientes ({pendingAccounts.length})
+                  </h2>
+                  <p className="text-xs text-text-muted">
+                    Estudiantes o nómades digitales registrados sin código RRI que esperan verificación manual.
+                  </p>
+                </div>
+              </div>
+
+              {accountsLoading ? (
+                <p className="py-8 text-center text-sm text-text-muted">Cargando solicitudes...</p>
+              ) : pendingAccounts.length === 0 ? (
+                <div className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
+                  No hay cuentas pendientes de aprobación en este momento.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {pendingAccounts.map((acc) => (
+                    <article
+                      key={acc.id}
+                      className="rounded-2xl border border-gold-border/70 bg-surface p-5 sm:p-6 shadow-xs space-y-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-0.5">
+                          <h3 className="font-academic text-base font-medium text-text truncate">
+                            {acc.fullName}
+                          </h3>
+                          <p className="text-xs text-text-muted break-all">{acc.email}</p>
+                          <p className="text-[11px] text-text-muted tabular-nums-clean">
+                            Registro: {new Date(acc.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                        <span className="rounded-md border border-warn/25 bg-warn-soft px-2.5 py-1 text-xs font-medium text-warn">
+                          Pendiente de aprobación
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <input
+                          type="text"
+                          value={accountNotes[acc.id] ?? ''}
+                          onChange={(e) =>
+                            setAccountNotes((prev) => ({ ...prev, [acc.id]: e.target.value }))
+                          }
+                          maxLength={300}
+                          placeholder="Nota opcional (ej. Verificado con RRI UNC o motivo de rechazo)"
+                          className="flex-1 min-w-0 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-text focus:border-gold focus:outline-none"
+                        />
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void handleSetAccountStatus(acc.id, 'rejected')}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-danger/40 px-3.5 py-2 text-xs font-semibold text-danger hover:bg-danger-soft transition-colors cursor-pointer"
+                          >
+                            <UserX className="h-3.5 w-3.5" />
+                            Rechazar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleSetAccountStatus(acc.id, 'approved')}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover transition-colors cursor-pointer"
+                          >
+                            <UserCheck className="h-3.5 w-3.5" />
+                            Aprobar acceso
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+              {reviewedAccounts.length > 0 && (
+                <div className="pt-2 space-y-2">
+                  <p className="text-xs font-medium text-text-muted">
+                    Historial reciente ({reviewedAccounts.length})
+                  </p>
+                  <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+                    <table className="w-full min-w-[600px] text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-border bg-surface-subtle text-text-muted font-medium">
+                          <th className="py-2.5 px-4">Nombre</th>
+                          <th className="py-2.5 px-4">Correo</th>
+                          <th className="py-2.5 px-4">Estado</th>
+                          <th className="py-2.5 px-4">Origen / Nota</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {reviewedAccounts.slice(0, 15).map((acc) => (
+                          <tr key={acc.id}>
+                            <td className="py-2.5 px-4 font-medium text-text">{acc.fullName}</td>
+                            <td className="py-2.5 px-4 text-text-muted">{acc.email}</td>
+                            <td className="py-2.5 px-4">
+                              <span
+                                className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                                  acc.accountStatus === 'approved'
+                                    ? 'border-success/25 bg-success-soft text-success'
+                                    : 'border-danger/25 bg-danger-soft text-danger'
+                                }`}
+                              >
+                                {acc.accountStatus === 'approved' ? 'Aprobada' : 'Rechazada'}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-4 text-text-muted">
+                              {acc.invitedByCode
+                                ? `Código ${acc.invitedByCode}`
+                                : acc.verificationNote || 'Revisión manual'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* RRI Invite Codes Section */}
+            <section className="space-y-4 border-t border-border pt-6">
+              <div className="flex items-start gap-2.5">
+                <KeyRound className="h-5 w-5 text-gold shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="font-academic text-lg font-medium text-text">
+                    Códigos de invitación (RRI / Study Córdoba)
+                  </h2>
+                  <p className="text-xs text-text-muted">
+                    Quien se registre con un código activo y con cupo queda auto-aprobado sin pasar por revisión manual.
+                  </p>
+                </div>
+              </div>
+
+              <form
+                onSubmit={(e) => void handleCreateInviteCode(e)}
+                className="rounded-xl border border-border bg-surface p-4 sm:p-5 grid grid-cols-1 gap-3 sm:grid-cols-12 items-end"
+              >
+                <div className="sm:col-span-3">
+                  <label className="block text-xs font-medium text-text-muted">Código</label>
+                  <input
+                    type="text"
+                    required
+                    minLength={4}
+                    maxLength={40}
+                    value={newCode}
+                    onChange={(e) => setNewCode(e.target.value.toUpperCase())}
+                    placeholder="UCC-RRI-2026"
+                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs uppercase text-text focus:border-gold focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="block text-xs font-medium text-text-muted">
+                    Etiqueta / Universidad
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    value={newCodeLabel}
+                    onChange={(e) => setNewCodeLabel(e.target.value)}
+                    placeholder="Relaciones Internacionales · UCC"
+                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-text focus:border-gold focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-text-muted">Cupo máx.</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={1000}
+                    value={newCodeMaxUses}
+                    onChange={(e) => setNewCodeMaxUses(Number(e.target.value) || 1)}
+                    className="mt-1 w-full rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-text focus:border-gold focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <button
+                    type="submit"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-navy px-3 py-2 text-xs font-semibold text-navy-fg hover:bg-navy-hover transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Crear
+                  </button>
+                </div>
+              </form>
+
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {inviteCodes.map((ic) => (
+                  <div
+                    key={ic.code}
+                    className="rounded-xl border border-border bg-surface p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-sm text-text tracking-wide">
+                          {ic.code}
+                        </span>
+                        <span
+                          className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium ${
+                            ic.active
+                              ? 'border-success/25 bg-success-soft text-success'
+                              : 'border-border bg-surface-subtle text-text-muted'
+                          }`}
+                        >
+                          {ic.active ? 'Activo' : 'Pausado'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-text-muted truncate">{ic.label}</p>
+                      <p className="tabular-nums-clean text-[11px] text-text-muted">
+                        Usos: <strong className="text-text">{ic.usedCount}</strong> / {ic.maxUses}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCode(ic.code)}
+                        title="Copiar código"
+                        aria-label={`Copiar código ${ic.code}`}
+                        className="rounded-lg border border-border p-2 text-text-muted hover:border-gold hover:text-gold transition-colors cursor-pointer"
+                      >
+                        {copiedCode === ic.code ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleCode(ic.code, !ic.active)}
+                        title={ic.active ? 'Pausar código' : 'Activar código'}
+                        aria-label={ic.active ? `Pausar ${ic.code}` : `Activar ${ic.code}`}
+                        className="rounded-lg border border-border p-2 text-text-muted hover:border-gold hover:text-text transition-colors cursor-pointer"
+                      >
+                        {ic.active ? (
+                          <Pause className="h-3.5 w-3.5" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </div>

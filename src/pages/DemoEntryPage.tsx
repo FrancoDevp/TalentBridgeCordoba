@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   GraduationCap,
+  KeyRound,
   Lock,
   LogOut,
   Mail,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { TalentBridgeLogo } from '../components/TalentBridgeLogo';
 import { GlobalControls } from '../components/GlobalControls';
+import { TurnstileWidget, isTurnstileEnabled } from '../components/TurnstileWidget';
 import { useApp } from '../store/AppContext';
 import { getHomePathForRole, useAuth } from '../store/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
@@ -33,26 +35,44 @@ export function DemoEntryPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string>('');
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  const resetCaptcha = () => {
+    setCaptchaToken('');
+    setCaptchaResetKey((k) => k + 1);
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
+    if (isTurnstileEnabled && !captchaToken) {
+      setErrorMsg('Completá la verificación de seguridad anti-bot antes de ingresar.');
+      return;
+    }
     setSubmitting(true);
-    const res = await signIn(email, password);
+    const res = await signIn(email, password, captchaToken || undefined);
     setSubmitting(false);
     if (res.error) {
       setErrorMsg(res.error);
+      resetCaptcha();
       return;
     }
     if (res.profile) {
-      navigate(getHomePathForRole(res.profile.role, res.profile.studentId), {
-        replace: true,
-      });
+      navigate(
+        getHomePathForRole(
+          res.profile.role,
+          res.profile.studentId,
+          res.profile.accountStatus
+        ),
+        { replace: true }
+      );
     }
   };
 
@@ -64,21 +84,42 @@ export function DemoEntryPage() {
       setErrorMsg('Ingresá tu nombre y apellido.');
       return;
     }
+    if (isTurnstileEnabled && !captchaToken) {
+      setErrorMsg('Completá la verificación de seguridad anti-bot antes de registrarte.');
+      return;
+    }
     setSubmitting(true);
-    const res = await signUpStudent(email, password, fullName);
+    const res = await signUpStudent(
+      email,
+      password,
+      fullName,
+      inviteCode.trim() || undefined,
+      captchaToken || undefined
+    );
     setSubmitting(false);
     if (res.error) {
       setErrorMsg(res.error);
+      resetCaptcha();
       return;
     }
     if (res.needsEmailConfirmation) {
       setSuccessMsg(
-        'Cuenta creada. Revisá tu correo electrónico para confirmar tu dirección y luego iniciá sesión.'
+        inviteCode.trim()
+          ? 'Cuenta creada. Revisá tu correo electrónico para confirmar tu dirección. Tu código de invitación se validará automáticamente.'
+          : 'Cuenta creada. Revisá tu correo electrónico para confirmar tu dirección. Luego Coordinación validará tu ingreso.'
       );
       setMode('login');
       setPassword('');
+      resetCaptcha();
     } else {
-      navigate('/onboarding', { replace: true });
+      navigate(
+        getHomePathForRole(
+          'student',
+          null,
+          res.profile?.accountStatus ?? 'pending_approval'
+        ),
+        { replace: true }
+      );
     }
   };
 
@@ -182,7 +223,13 @@ export function DemoEntryPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        navigate(getHomePathForRole(profile.role, profile.studentId))
+                        navigate(
+                          getHomePathForRole(
+                            profile.role,
+                            profile.studentId,
+                            profile.accountStatus
+                          )
+                        )
                       }
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-navy-fg hover:bg-navy-hover transition-colors cursor-pointer"
                     >
@@ -324,6 +371,37 @@ export function DemoEntryPage() {
                         </button>
                       </div>
                     </div>
+
+                    {mode === 'signup' && (
+                      <div>
+                        <label className="block text-xs font-semibold text-text-muted">
+                          Código de invitación RRI / Study Córdoba (opcional)
+                        </label>
+                        <div className="relative mt-1.5">
+                          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gold" />
+                          <input
+                            type="text"
+                            maxLength={40}
+                            autoComplete="off"
+                            value={inviteCode}
+                            onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                            placeholder="Ej. STUDY-CBA-2026"
+                            className="w-full rounded-lg border border-border bg-surface-subtle pl-10 pr-3.5 py-2.5 text-sm uppercase tracking-wide text-text focus:border-gold focus:outline-none"
+                          />
+                        </div>
+                        <p className="mt-1 text-[11px] leading-snug text-text-muted">
+                          Si traés un código de tu universidad, tu cuenta se aprueba al instante. Si no tenés (o sos nómade digital), Coordinación valida tu ingreso.
+                        </p>
+                      </div>
+                    )}
+
+                    {isTurnstileEnabled && (
+                      <TurnstileWidget
+                        onVerify={(token) => setCaptchaToken(token)}
+                        onExpire={() => setCaptchaToken('')}
+                        resetKey={captchaResetKey}
+                      />
+                    )}
 
                     <button
                       type="submit"

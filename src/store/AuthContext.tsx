@@ -3,6 +3,8 @@ import type { Session } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { UserRole } from '../types/domain';
 
+export type AccountStatus = 'pending_approval' | 'approved' | 'rejected';
+
 export interface AuthUserProfile {
   id: string;
   email: string;
@@ -10,6 +12,9 @@ export interface AuthUserProfile {
   studentId: string | null;
   companyId: string | null;
   fullName: string | null;
+  accountStatus: AccountStatus;
+  invitedByCode: string | null;
+  verificationNote: string | null;
 }
 
 interface AuthContextValue {
@@ -19,13 +24,23 @@ interface AuthContextValue {
   profile: AuthUserProfile | null;
   signIn: (
     email: string,
-    password: string
+    password: string,
+    captchaToken?: string
   ) => Promise<{ error: string | null; profile?: AuthUserProfile | null }>;
   signUpStudent: (
     email: string,
     password: string,
-    fullName: string
-  ) => Promise<{ error: string | null; needsEmailConfirmation?: boolean }>;
+    fullName: string,
+    inviteCode?: string,
+    captchaToken?: string
+  ) => Promise<{
+    error: string | null;
+    needsEmailConfirmation?: boolean;
+    profile?: AuthUserProfile | null;
+  }>;
+  redeemInviteCode: (
+    code: string
+  ) => Promise<{ ok: boolean; error?: string; label?: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<AuthUserProfile | null>;
   linkStudentProfile: (studentId: string) => Promise<void>;
@@ -52,12 +67,20 @@ function mapAuthError(rawMessage: string): string {
   if (m.includes('rate limit') || m.includes('too many requests')) {
     return 'Demasiados intentos en poco tiempo. Esperá un momento y volvé a intentar.';
   }
+  if (m.includes('captcha')) {
+    return 'No se pudo validar la verificación anti-bot. Intentá nuevamente.';
+  }
   return 'No se pudo completar la operación. Verificá los datos e intentá nuevamente.';
 }
 
-export function getHomePathForRole(role: UserRole, studentId?: string | null): string {
+export function getHomePathForRole(
+  role: UserRole,
+  studentId?: string | null,
+  accountStatus?: AccountStatus
+): string {
   if (role === 'admin') return '/admin';
   if (role === 'company') return '/empresa/candidatos';
+  if (accountStatus && accountStatus !== 'approved') return '/verificacion-pendiente';
   return studentId ? '/estudiante' : '/onboarding';
 }
 
@@ -72,16 +95,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return null;
     }
 
-    const { data, error } = await supabase
+    let data: {
+      id: string;
+      role: string;
+      student_id: string | null;
+      company_id: string | null;
+      full_name: string | null;
+      account_status?: string | null;
+      invited_by_code?: string | null;
+      verification_note?: string | null;
+    } | null = null;
+
+    const fullQuery = await supabase
       .from('user_profiles')
-      .select('id, role, student_id, company_id, full_name')
+      .select('id, role, student_id, company_id, full_name, account_status, invited_by_code, verification_note')
       .eq('id', activeSession.user.id)
       .maybeSingle();
 
-    if (error) {
-      console.warn('[Auth] No se pudo cargar user_profiles:', error.message);
-      setProfile(null);
-      return null;
+    if (fullQuery.error) {
+      // Fallback if migration SQL hasn't been executed yet (missing new columns)
+      const legacyQuery = await supabase
+        .from('user_profiles')
+        .select('id, role, student_id, company_id, full_name')
+        .eq('id', activeSession.user.id)
+        .maybeSingle();
+
+      if (legacyQuery.error) {
+        console.warn('[Auth] No se pudo cargar user_profiles:', legacyQuery.error.message);
+        setProfile(null);
+        return null;
+      }
+      data = legacyQuery.data;
+    } else {
+      data = fullQuery.data;
     }
 
     if (!data) {
@@ -96,10 +142,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           typeof activeSession.user.user_metadata?.full_name === 'string'
             ? activeSession.user.user_metadata.full_name
             : null,
+        accountStatus: 'pending_approval',
+        invitedByCode: null,
+        verificationNote: null,
       };
       setProfile(fallback);
       return fallback;
     }
+
+    const rawStatus = data.account_status;
+    const accountStatus: AccountStatus =
+      rawStatus === 'pending_approval' || rawStatus === 'rejected' || rawStatus === 'approved'
+        ? rawStatus
+        : 'approved';
 
     const mapped: AuthUserProfile = {
       id: data.id,
@@ -108,6 +163,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       studentId: data.student_id ?? null,
       companyId: data.company_id ?? null,
       fullName: data.full_name ?? null,
+      accountStatus: data.role === 'student' ? accountStatus : 'approved',
+      invitedByCode: data.invited_by_code ?? null,
+      verificationNote: data.verification_note ?? null,
     };
     setProfile(mapped);
     return mapped;
@@ -138,12 +196,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [loadUserProfile]);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, captchaToken?: string) => {
     if (!supabase) return { error: 'Supabase no está configurado.' };
     const cleanEmail = email.trim().toLowerCase();
     const { data, error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
       password,
+      options: captchaToken ? { captchaToken } : undefined,
     });
     if (error) {
       return { error: mapAuthError(error.message) };
@@ -153,10 +212,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error: null, profile: loaded };
   };
 
-  const signUpStudent = async (email: string, password: string, fullName: string) => {
+  const signUpStudent = async (
+    email: string,
+    password: string,
+    fullName: string,
+    inviteCode?: string,
+    captchaToken?: string
+  ) => {
     if (!supabase) return { error: 'Supabase no está configurado.' };
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = fullName.trim().slice(0, 120);
+    const cleanCode = inviteCode?.trim().toUpperCase().slice(0, 40) ?? '';
 
     if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
       return {
@@ -170,7 +236,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       options: {
         data: {
           full_name: cleanName,
+          ...(cleanCode ? { invite_code: cleanCode } : {}),
         },
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
 
@@ -180,11 +248,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (data.session) {
       setSession(data.session);
-      await loadUserProfile(data.session);
-      return { error: null, needsEmailConfirmation: false };
+      const loaded = await loadUserProfile(data.session);
+      return { error: null, needsEmailConfirmation: false, profile: loaded };
     }
 
     return { error: null, needsEmailConfirmation: true };
+  };
+
+  const redeemInviteCode = async (code: string) => {
+    if (!supabase || !session?.user) {
+      return { ok: false, error: 'Iniciá sesión para validar el código.' };
+    }
+    const clean = code.trim().toUpperCase();
+    if (clean.length < 4) {
+      return { ok: false, error: 'Ingresá un código válido.' };
+    }
+    const { data, error } = await supabase.rpc('redeem_invite_code', {
+      p_code: clean,
+    });
+    if (error) {
+      console.warn('[Auth] Error al validar código:', error.message);
+      return {
+        ok: false,
+        error: 'No se pudo validar el código en este momento. Verificá que el SQL esté ejecutado.',
+      };
+    }
+    const result = data as { ok?: boolean; error?: string; label?: string } | null;
+    if (!result?.ok) {
+      return {
+        ok: false,
+        error: result?.error ?? 'Código inválido, vencido o sin cupo disponible.',
+      };
+    }
+    await loadUserProfile(session);
+    return { ok: true, label: result.label };
   };
 
   const signOut = async () => {
@@ -224,6 +321,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         signIn,
         signUpStudent,
+        redeemInviteCode,
         signOut,
         refreshProfile,
         linkStudentProfile,

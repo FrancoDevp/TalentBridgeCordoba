@@ -7,11 +7,13 @@ import type { UserRole } from '../types/domain';
 export function ProtectedRoute({
   allowedRoles,
   requireLinkedStudent = false,
+  allowPending = false,
   unauthenticatedRedirect = '/ingresar',
   children,
 }: {
   allowedRoles: UserRole[];
   requireLinkedStudent?: boolean;
+  allowPending?: boolean;
   unauthenticatedRedirect?: string;
   children: React.ReactNode;
 }) {
@@ -40,7 +42,16 @@ export function ProtectedRoute({
   }
 
   if (profile.role !== 'admin' && !allowedRoles.includes(profile.role)) {
-    return <Navigate to={getHomePathForRole(profile.role, profile.studentId)} replace />;
+    return (
+      <Navigate
+        to={getHomePathForRole(profile.role, profile.studentId, profile.accountStatus)}
+        replace
+      />
+    );
+  }
+
+  if (profile.role === 'student' && profile.accountStatus !== 'approved' && !allowPending) {
+    return <Navigate to="/verificacion-pendiente" replace />;
   }
 
   if (requireLinkedStudent && profile.role === 'student' && !profile.studentId) {

@@ -19,6 +19,11 @@ const StudentOnboardingPage = lazy(() =>
     default: m.StudentOnboardingPage,
   }))
 );
+const PendingApprovalPage = lazy(() =>
+  import('./pages/student/PendingApprovalPage').then((m) => ({
+    default: m.PendingApprovalPage,
+  }))
+);
 const StudentOpportunitiesPage = lazy(() =>
   import('./pages/student/StudentOpportunitiesPage').then((m) => ({
     default: m.StudentOpportunitiesPage,
@@ -75,6 +80,14 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/ingresar" element={<DemoEntryPage />} />
+                  <Route
+                    path="/verificacion-pendiente"
+                    element={
+                      <ProtectedRoute allowedRoles={['student', 'admin']} allowPending>
+                        <PendingApprovalPage />
+                      </ProtectedRoute>
+                    }
+                  />
                   <Route
                     path="/onboarding"
                     element={
