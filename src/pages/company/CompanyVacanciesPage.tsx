@@ -30,7 +30,7 @@ export function CompanyVacanciesPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           {vacancies.map((vac) => {
             const cluster = clusters.find((c) => c.id === vac.clusterId);
             const apps = state.applications.filter(
@@ -89,13 +89,13 @@ export function CompanyVacanciesPage() {
                       </p>
                       <p className="text-xs text-text-muted mt-0.5">{t.company.compatibleLabel}</p>
                     </div>
-                    <div className="px-4">
+                    <div className="px-2.5 sm:px-4">
                       <p className="font-academic tabular-nums-clean text-2xl font-medium text-text">
                         {apps.length}
                       </p>
                       <p className="text-xs text-text-muted mt-0.5">{t.company.inProcessLabel}</p>
                     </div>
-                    <div className="pl-4">
+                    <div className="pl-2.5 sm:pl-4">
                       <p className="font-academic tabular-nums-clean text-2xl font-medium text-gold">
                         {pendingReply}
                       </p>

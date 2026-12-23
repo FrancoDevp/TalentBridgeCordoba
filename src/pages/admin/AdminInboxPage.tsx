@@ -167,7 +167,7 @@ export function AdminInboxPage() {
           <div
             role="tablist"
             aria-label="Cola operativa"
-            className="inline-flex items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
+            className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
           >
             <button
               type="button"

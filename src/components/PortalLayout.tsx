@@ -170,7 +170,7 @@ export function PortalLayout({
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col lg:flex-row">
       {/* Desktop Sidebar — Clean academic masthead + hairline separation */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface">
+      <aside className="hidden lg:flex lg:w-56 xl:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface">
         <div className="flex h-18 items-center px-4 border-b border-border overflow-hidden">
           <Link to="/" className="min-w-0 max-w-full focus:outline-none">
             <TalentBridgeLogo sidebar />
@@ -214,7 +214,7 @@ export function PortalLayout({
           })}
         </nav>
 
-        <div className="border-t border-border p-4 space-y-3">
+        <div className="border-t border-border p-3 xl:p-4 space-y-2.5">
           <GlobalControls />
           <button
             type="button"
@@ -228,7 +228,7 @@ export function PortalLayout({
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 lg:pl-56 xl:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar (includes accessible logout + theme + language) */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-1.5 border-b border-border bg-surface/95 px-3 sm:px-4 backdrop-blur-md lg:hidden">
           <Link to="/" className="flex items-center min-w-0">
@@ -251,7 +251,7 @@ export function PortalLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 mx-auto w-full max-w-[1520px] px-3.5 py-6 pb-24 sm:px-8 lg:px-12 lg:py-10 lg:pb-14 focus:outline-none"
+          className="flex-1 min-w-0 mx-auto w-full max-w-[1520px] px-3.5 py-5 pb-28 sm:px-6 lg:px-6 xl:px-10 lg:py-8 lg:pb-24 focus:outline-none"
         >
           {children}
         </main>

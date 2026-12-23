@@ -85,7 +85,7 @@ export function StudentOpportunitiesPage() {
           <div
             role="tablist"
             aria-label="Filtro de afinidad"
-            className="inline-flex items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
+            className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
           >
             {(
               [
@@ -113,7 +113,7 @@ export function StudentOpportunitiesPage() {
         </div>
 
         {/* Clean 2-Column Editorial Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {visible.map(({ vacancy, company, cluster, match, application }) => (
             <article
               key={vacancy.id}

@@ -80,7 +80,7 @@ export function AdminDirectoryPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="tablist"
-            className="inline-flex items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium self-start"
+            className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium self-start"
           >
             {(
               [
@@ -119,7 +119,7 @@ export function AdminDirectoryPage() {
         {/* Precision Editorial Table */}
         <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           {tab === 'vacancies' && (
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[640px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
                   <th className="py-3.5 px-4">Vacante</th>
@@ -174,7 +174,7 @@ export function AdminDirectoryPage() {
           )}
 
           {tab === 'companies' && (
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[640px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
                   <th className="py-3.5 px-4">Empresa</th>
@@ -205,7 +205,7 @@ export function AdminDirectoryPage() {
           )}
 
           {tab === 'students' && (
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[640px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
                   <th className="py-3.5 px-4">Estudiante</th>

@@ -180,7 +180,7 @@ export function CompanyCandidatesPage() {
 
   return (
     <PortalLayout role="company">
-      <div className="space-y-7">
+      <div className="space-y-7 min-w-0">
         {/* Clean Header */}
         <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
@@ -214,7 +214,7 @@ export function CompanyCandidatesPage() {
         {/* Vacancy selector + clean typographic status strip */}
         {selectedVacancy ? (
           <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex-1 max-w-md">
+            <div className="flex-1 min-w-0 max-w-md">
               <label className="block text-xs font-medium text-text-muted">
                 {t.company.selectVacancy}
               </label>
@@ -261,7 +261,7 @@ export function CompanyCandidatesPage() {
           <div
             role="tablist"
             aria-label="Filtrar por estado"
-            className="inline-flex flex-wrap items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
+            className="inline-flex max-w-full flex-wrap items-center rounded-lg border border-border bg-surface p-1 text-xs font-medium"
           >
             {(
               [
@@ -291,7 +291,7 @@ export function CompanyCandidatesPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'match' | 'gap')}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-text focus:border-gold focus:outline-none"
+            className="w-full sm:w-auto rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-text focus:border-gold focus:outline-none"
           >
             <option value="match">{t.company.sortByMatch}</option>
             <option value="gap">{t.company.sortByGap}</option>
@@ -303,18 +303,18 @@ export function CompanyCandidatesPage() {
           {rows.length === 0 ? (
             <p className="p-10 text-center text-sm text-text-muted">{t.common.noItems}</p>
           ) : (
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[720px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-border bg-surface-subtle text-xs font-medium text-text-muted">
                   <th className="py-3.5 pl-4 pr-2 w-8">
                     <span className="sr-only">Comparar</span>
                   </th>
-                  <th className="py-3.5 px-3">{t.company.colCandidate}</th>
-                  <th className="py-3.5 px-3">{t.company.colMatch}</th>
-                  <th className="py-3.5 px-3">{t.company.colTopSkills}</th>
-                  <th className="py-3.5 px-3">{t.company.colAvailability}</th>
-                  <th className="py-3.5 px-3">{t.company.colStatus}</th>
-                  <th className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
+                  <th className="py-3.5 px-2.5 xl:px-3">{t.company.colCandidate}</th>
+                  <th className="py-3.5 px-2.5 xl:px-3">{t.company.colMatch}</th>
+                  <th className="py-3.5 px-2.5 xl:px-3">{t.company.colTopSkills}</th>
+                  <th className="py-3.5 px-2.5 xl:px-3">{t.company.colAvailability}</th>
+                  <th className="py-3.5 px-2.5 xl:px-3">{t.company.colStatus}</th>
+                  <th className="py-3.5 pl-2.5 xl:pl-3 pr-4 text-right whitespace-nowrap">
                     {t.company.colAction}
                   </th>
                 </tr>
@@ -341,7 +341,7 @@ export function CompanyCandidatesPage() {
                           className="h-4 w-4 cursor-pointer"
                         />
                       </td>
-                      <td className="py-4 px-3 max-w-[230px]">
+                      <td className="py-4 px-2.5 xl:px-3 max-w-[180px] xl:max-w-[220px]">
                         <p className="font-medium text-text text-sm truncate">
                           {student.firstName} {student.lastName}
                         </p>
@@ -349,10 +349,10 @@ export function CompanyCandidatesPage() {
                           {student.career} · {uni?.shortName ?? student.universityOther ?? 'Cba'}
                         </p>
                       </td>
-                      <td className="py-4 px-3">
+                      <td className="py-4 px-2.5 xl:px-3">
                         <MatchBadge score={match.score} label={match.label} />
                       </td>
-                      <td className="py-4 px-3 max-w-[260px]">
+                      <td className="py-4 px-2.5 xl:px-3 max-w-[190px] xl:max-w-[240px]">
                         <p className="tabular-nums-clean text-xs leading-relaxed">
                           {match.skillComparisons.slice(0, 3).map((sc, idx) => (
                             <span key={sc.slug}>
@@ -376,7 +376,7 @@ export function CompanyCandidatesPage() {
                           ))}
                         </p>
                       </td>
-                      <td className="py-4 px-3 text-xs text-text-muted whitespace-nowrap">
+                      <td className="py-4 px-2.5 xl:px-3 text-xs text-text-muted whitespace-nowrap">
                         <p className="tabular-nums-clean font-medium text-text">
                           {student.hoursPerWeek} h/sem
                         </p>
@@ -387,11 +387,11 @@ export function CompanyCandidatesPage() {
                             .join(' · ')}
                         </p>
                       </td>
-                      <td className="py-4 px-3">
+                      <td className="py-4 px-2.5 xl:px-3 max-w-[200px] xl:max-w-[230px]">
                         <StatusBadge status={application.status} />
                       </td>
                       <td
-                        className="py-4 pl-3 pr-4 text-right whitespace-nowrap"
+                        className="py-4 pl-2.5 xl:pl-3 pr-4 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button

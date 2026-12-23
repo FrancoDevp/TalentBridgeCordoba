@@ -73,7 +73,7 @@ export function StatusBadge({ status }: { status: ApplicationStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tone}`}
+      className={`inline-flex max-w-full items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium leading-snug whitespace-normal ${tone}`}
     >
       {cb && (
         <span aria-hidden="true" className="font-bold">

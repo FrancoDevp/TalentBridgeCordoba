@@ -152,9 +152,9 @@ export function CompanyNewVacancyPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
           {/* Structured Form */}
-          <div className="lg:col-span-8 space-y-5">
+          <div className="xl:col-span-8 space-y-5">
             {/* Block 1: Role & Context */}
             <section className="rounded-xl border border-border bg-surface p-6 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -458,7 +458,7 @@ export function CompanyNewVacancyPage() {
           </div>
 
           {/* Sticky Live Simulator Panel (Publish disabled until valid!) */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-6 rounded-xl border border-gold-border bg-surface p-5 shadow-sm space-y-4">
+          <aside className="xl:col-span-4 xl:sticky xl:top-6 rounded-xl border border-gold-border bg-surface p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-gold font-bold text-xs uppercase tracking-wider">
               <Sparkles className="h-4 w-4" />
               <span>{t.company.simulatorTitle}</span>
