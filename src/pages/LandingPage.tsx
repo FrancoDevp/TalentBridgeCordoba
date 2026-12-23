@@ -124,7 +124,7 @@ export function LandingPage() {
             : 'border-b border-border/75 bg-surface/88 backdrop-blur-md dark:bg-bg/80 dark:border-border/50'
         }`}
       >
-        <div className="mx-auto flex h-16 sm:h-[78px] lg:h-[84px] xl:h-[92px] w-full max-w-[1920px] items-center justify-between gap-2 sm:gap-4 lg:gap-4 xl:gap-8 px-3.5 sm:px-6 lg:px-5 xl:px-10 2xl:px-14">
+        <div className="mx-auto flex h-16 sm:h-[74px] lg:h-[80px] 2xl:h-[88px] w-full max-w-[1920px] items-center justify-between gap-2 sm:gap-3 lg:gap-4 xl:gap-5 2xl:gap-8 px-3 sm:px-5 lg:px-5 xl:px-6 2xl:px-10">
           <button
             type="button"
             onClick={scrollToTop}
@@ -133,7 +133,7 @@ export function LandingPage() {
             <TalentBridgeLogo landing />
           </button>
 
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-9 2xl:gap-14 text-[13.5px] xl:text-[17px] 2xl:text-[18px] font-medium whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-9 text-[13px] xl:text-[14.5px] 2xl:text-[16px] font-medium whitespace-nowrap">
             <button
               type="button"
               onClick={scrollToTop}
@@ -170,11 +170,11 @@ export function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-4 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 2xl:gap-3.5 shrink-0">
             <GlobalControls size="lg" />
             <Link
               to="/ingresar"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-navy px-3.5 py-2 xl:px-6 xl:py-3 text-[13px] xl:text-[17px] font-semibold text-navy-fg hover:bg-navy-hover transition-colors duration-200 whitespace-nowrap"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-lg bg-navy px-3 py-2 xl:px-4 xl:py-2 2xl:px-5 2xl:py-2.5 text-[12.5px] xl:text-[14px] 2xl:text-[15.5px] font-semibold text-navy-fg hover:bg-navy-hover transition-colors duration-200 whitespace-nowrap"
             >
               {t.nav.exploreDemo}
             </Link>
@@ -255,7 +255,7 @@ export function LandingPage() {
 
       {/* Hero Section — Full-viewport (100dvh) background video dimmed with dark black scrim in BOTH Light & Dark */}
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#080E18] pt-16 sm:pt-[78px] lg:pt-[84px] xl:pt-[92px]">
+      <section className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#080E18] pt-16 sm:pt-[74px] lg:pt-[80px] 2xl:pt-[88px]">
         {/* Full-bleed high-resolution background video (dimmed with black, never milky white) */}
         <video
           ref={heroVideoRef}
